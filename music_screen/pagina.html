@@ -579,7 +579,7 @@
     <div id="titel"></div>
     <div id="album"></div>
     <div id="artiestRij">
-      <div><small>Artiest</small><span id="artiest"></span></div>
+      <div><small id="artiestLabel"></small><span id="artiest"></span></div>
       <img id="artiestfoto" class="verborgen" alt="">
     </div>
   </div>
@@ -606,7 +606,7 @@
 <div id="bronregel" class="verborgen"></div>
 <button id="herstelKnop" class="verborgen" type="button"></button>
 
-<div id="melding">Verbinden met Music Assistant...</div>
+<div id="melding"></div>
 
 
 <script>
@@ -660,6 +660,98 @@
   // Tik op dat regeltje voor alle details.
   // Zet op false zodra alles werkt.
   var TESTVAK_TONEN = false;
+
+
+  // ==================== TEKSTEN OP HET SCHERM ====================
+
+  // Het scherm volgt de taal van het apparaat: Nederlands blijft Nederlands,
+  // en iedereen met een andere taal krijgt Engels.
+  // Een taal erbij? Kopieer het blok "en", vertaal het en noem het naar de taalcode, zoals "de".
+  // Alleen de teksten van het testvak en de herstelknop staan hier niet tussen.
+  // Die ziet alleen wie zelf aan de pagina werkt.
+  var ALLE_TEKSTEN = {
+    nl: {
+      schermnaam: 'Muziekscherm',
+      verbinden: 'Verbinden met Music Assistant...',
+      geenVerbinding: 'Geen verbinding met Music Assistant. Ik probeer het zo opnieuw.',
+      geenMuziek: 'Er speelt nu geen muziek.',
+      geenToegang: 'Deze sleutel mag de spelers van Music Assistant niet bekijken.',
+      sleutelGeweigerd: 'Music Assistant weigert de sleutel. Maak een nieuwe en vul die in.',
+      sleutelOntbreekt: 'Vul eerst de toegangssleutel van Music Assistant in.',
+
+      artiest: 'Artiest',
+      ditNummer: 'Dit nummer',
+      duur: 'Duur',
+      genre: 'Genre',
+      kwaliteit: 'Kwaliteit',
+      hierna: 'Hierna',
+      van: 'van',
+      soort: 'Soort',
+      jaar: 'Jaar',
+      label: 'Label',
+      plekOpAlbum: 'Nummer op het album',
+      geenVerhaal: 'Music Assistant heeft geen verhaal over deze artiest.',
+
+      albumsoorten: {
+        album: 'Album',
+        single: 'Single',
+        ep: 'EP',
+        compilation: 'Verzamelalbum',
+        live: 'Livealbum',
+        soundtrack: 'Soundtrack'
+      },
+
+      // Nederlands schrijft 44,1 kHz en Engels 44.1 kHz
+      komma: ',',
+
+      // Hiermee schrijft de klok de datum
+      datumtaal: 'nl-NL'
+    },
+
+    en: {
+      schermnaam: 'Music Screen',
+      verbinden: 'Connecting to Music Assistant...',
+      geenVerbinding: 'No connection to Music Assistant. Trying again shortly.',
+      geenMuziek: 'No music is playing right now.',
+      geenToegang: 'This token is not allowed to view the players in Music Assistant.',
+      sleutelGeweigerd: 'Music Assistant rejected the token. Create a new one and enter it.',
+      sleutelOntbreekt: 'Enter your Music Assistant access token first.',
+
+      artiest: 'Artist',
+      ditNummer: 'This track',
+      duur: 'Length',
+      genre: 'Genre',
+      kwaliteit: 'Quality',
+      hierna: 'Up next',
+      van: 'by',
+      soort: 'Type',
+      jaar: 'Year',
+      label: 'Label',
+      plekOpAlbum: 'Track number',
+      geenVerhaal: 'Music Assistant has no story about this artist.',
+
+      albumsoorten: {
+        album: 'Album',
+        single: 'Single',
+        ep: 'EP',
+        compilation: 'Compilation',
+        live: 'Live album',
+        soundtrack: 'Soundtrack'
+      },
+
+      komma: '.',
+      datumtaal: 'en-GB'
+    }
+  };
+
+  function kiesTaal() {
+    // Van "nl-BE" telt alleen het eerste deel
+    var taal = String(navigator.language || '').slice(0, 2).toLowerCase();
+    return ALLE_TEKSTEN.hasOwnProperty(taal) ? taal : 'en';
+  }
+
+  var taal = kiesTaal();
+  var TEKST = ALLE_TEKSTEN[taal];
 
 
   // ==================== GEHEUGEN VAN DE PAGINA ====================
@@ -1375,15 +1467,6 @@
 
   var info = { nummer: null, item: null, album: null, artiest: null, gast: null };
 
-  var ALBUMSOORTEN = {
-    album: 'Album',
-    single: 'Single',
-    ep: 'EP',
-    compilation: 'Verzamelalbum',
-    live: 'Livealbum',
-    soundtrack: 'Soundtrack'
-  };
-
   function gegevensVan(item) {
     return (item && item.metadata) || {};
   }
@@ -1417,7 +1500,7 @@
     var isZonderVerlies = /^(FLAC|WAV|ALAC|AIFF|APE|WAVPACK|DSF|PCM)/.test(naam);
 
     if (isZonderVerlies) {
-      var kiloHertz = String(geluid.sample_rate / 1000).replace('.', ',');
+      var kiloHertz = String(geluid.sample_rate / 1000).replace('.', TEKST.komma);
       return naam + ', ' + kiloHertz + ' kHz, ' + geluid.bit_depth + ' bit';
     }
 
@@ -1444,7 +1527,7 @@
       return artiest.name;
     }).join(', ');
 
-    return nummer.name + (namen ? ' van ' + namen : '');
+    return nummer.name + (namen ? ' ' + TEKST.van + ' ' + namen : '');
   }
 
   function toonInfoRegel() {
@@ -1507,25 +1590,25 @@
 
     vind('infoScherm').textContent = '';
 
-    voegInfoToe('infoKop', info.nummer.name || 'Dit nummer');
-    voegFeitToe('Duur', beschrijfDuur(info.nummer.duration));
-    voegFeitToe('Genre', zoekGenres());
-    voegFeitToe('Kwaliteit', beschrijfKwaliteit());
-    voegFeitToe('Hierna', beschrijfVolgende());
+    voegInfoToe('infoKop', info.nummer.name || TEKST.ditNummer);
+    voegFeitToe(TEKST.duur, beschrijfDuur(info.nummer.duration));
+    voegFeitToe(TEKST.genre, zoekGenres());
+    voegFeitToe(TEKST.kwaliteit, beschrijfKwaliteit());
+    voegFeitToe(TEKST.hierna, beschrijfVolgende());
 
     if (album) {
       voegInfoToe('infoKop', album.name);
-      voegFeitToe('Soort', ALBUMSOORTEN[album.album_type]);
-      voegFeitToe('Jaar', zoekJaar());
-      voegFeitToe('Label', gegevensVan(album).label);
-      voegFeitToe('Nummer op het album', info.nummer.track_number ? String(info.nummer.track_number) : '');
+      voegFeitToe(TEKST.soort, TEKST.albumsoorten[album.album_type]);
+      voegFeitToe(TEKST.jaar, zoekJaar());
+      voegFeitToe(TEKST.label, gegevensVan(album).label);
+      voegFeitToe(TEKST.plekOpAlbum, info.nummer.track_number ? String(info.nummer.track_number) : '');
       if (gegevensVan(album).description) voegInfoToe('infoVerhaal', gegevensVan(album).description);
     }
 
     if (artiest) {
       voegInfoToe('infoKop', artiest.name);
       voegInfoToe('infoVerhaal', gegevensVan(artiest).description ||
-        'Music Assistant heeft geen verhaal over deze artiest.');
+        TEKST.geenVerhaal);
     }
   }
 
@@ -1967,7 +2050,7 @@
     var wachtrij = kiesWachtrij();
 
     if (!wachtrij) {
-      toonMelding('Er speelt nu geen muziek.');
+      toonMelding(TEKST.geenMuziek);
       return;
     }
 
@@ -2122,7 +2205,7 @@
 
       werkPaginaBij();
     }, function () {
-      toonMelding('Deze sleutel mag de spelers van Music Assistant niet bekijken.');
+      toonMelding(TEKST.geenToegang);
     });
   }
 
@@ -2166,7 +2249,7 @@
         haalWachtrijenOp();
       }, function () {
         sleutelGeweigerd = true;
-        toonMelding('Music Assistant weigert de sleutel. Maak een nieuwe en vul die in.');
+        toonMelding(TEKST.sleutelGeweigerd);
         verbinding.close();
       });
     };
@@ -2186,7 +2269,7 @@
       // Een foute sleutel wordt niet vanzelf goed, dus dan niet blijven proberen
       if (sleutelGeweigerd) return;
 
-      toonMelding('Geen verbinding met Music Assistant. Ik probeer het zo opnieuw.');
+      toonMelding(TEKST.geenVerbinding);
 
       // Steeds iets langer wachten, zodat de tablet niet blijft hameren op het netwerk
       setTimeout(maakVerbinding, wachttijdNaFout);
@@ -2196,6 +2279,15 @@
 
 
   // ==================== STARTEN ====================
+
+  // Ook de vaste teksten in de taal van dit apparaat
+  document.documentElement.lang = taal;
+  document.title = TEKST.schermnaam;
+  vind('artiestLabel').textContent = TEKST.artiest;
+  toonMelding(TEKST.verbinden);
+
+  // De klok staat in een apart stuk en gebruikt dezelfde taal
+  window.DATUMTAAL = TEKST.datumtaal;
 
   // Tikken op het bronregeltje opent of sluit het testvak met alle details
   vind('bronregel').addEventListener('click', function () {
@@ -2211,7 +2303,7 @@
   vind('herstelKnop').addEventListener('click', voerHerstelUit);
 
   if (TOEGANGSSLEUTEL === 'PLAK_HIER_JE_SLEUTEL') {
-    toonMelding('Vul eerst de toegangssleutel van Music Assistant in.');
+    toonMelding(TEKST.sleutelOntbreekt);
   } else {
     maakVerbinding();
 
@@ -2329,7 +2421,7 @@
     document.getElementById('schermtijd').textContent =
       nu.getHours() + ':' + tweeCijfers(nu.getMinutes());
     document.getElementById('schermdatum').textContent =
-      nu.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+      nu.toLocaleDateString(window.DATUMTAAL, { weekday: 'long', day: 'numeric', month: 'long' });
     document.getElementById('schermuitleg').textContent = melding.textContent;
 
     // Elke minuut een klein stukje opschuiven. Zo brandt de klok niet in op een oled-tv.

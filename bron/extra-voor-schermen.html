@@ -77,7 +77,7 @@
     document.getElementById('schermtijd').textContent =
       nu.getHours() + ':' + tweeCijfers(nu.getMinutes());
     document.getElementById('schermdatum').textContent =
-      nu.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+      nu.toLocaleDateString(window.DATUMTAAL, { weekday: 'long', day: 'numeric', month: 'long' });
     document.getElementById('schermuitleg').textContent = melding.textContent;
 
     // Elke minuut een klein stukje opschuiven. Zo brandt de klok niet in op een oled-tv.

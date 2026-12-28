@@ -5,7 +5,8 @@
 Toont op je tv of tablet wat er speelt: artiestfoto's, het logo, de hoes met een draaiende cd
 en de songtekst die meeloopt. Muziek kies je gewoon op je telefoon of tablet.
 
-**Dit is een eerste proefversie.** Hij is getest met een nagebootste tv, nog niet op een echte.
+**Dit is een eerste proefversie.** Hij werkt op een echte tablet en een echte tv. Het
+scherm volgt de taal van het apparaat: Nederlands of Engels.
 
 ## Wat je nodig hebt
 

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -234,3 +235,20 @@ def test_vertaling_is_compleet() -> None:
         (REPOSITORY / DOMAIN / "translations" / "nl.json").read_text(encoding="utf-8")
     )
     assert engels["config_entries"].keys() == nederlands["config_entries"].keys()
+
+
+def test_schermteksten_zijn_compleet() -> None:
+    """Elke taal van het scherm heeft dezelfde teksten, anders blijft er ergens een plek leeg."""
+    pagina = (REPOSITORY / DOMAIN / "pagina.html").read_text(encoding="utf-8")
+    blok = pagina.split("var ALLE_TEKSTEN = {", 1)[1].split("\n  };", 1)[0]
+
+    # Een taal begint met vier spaties, de teksten daarin met zes of meer
+    delen = re.split(r"^ {4}(\w+): \{$", blok, flags=re.MULTILINE)[1:]
+    talen = {
+        taal: re.findall(r"^ {6,8}(\w+):", teksten, flags=re.MULTILINE)
+        for taal, teksten in zip(delen[::2], delen[1::2], strict=True)
+    }
+
+    assert {"nl", "en"} <= talen.keys()
+    assert talen["en"]
+    assert all(teksten == talen["en"] for teksten in talen.values())

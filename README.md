@@ -7,8 +7,8 @@ spinning CD, and lyrics that follow the music. You pick the music on your phone 
 
 ![Music Screen with made-up test music](docs/screen.png)
 
-**This is an early test version.** The plugin and the app work on a real Android tablet. The TV part
-has only been tested with a simulated TV. The texts on the screen are in Dutch for now.
+**This is an early test version.** The plugin and the app work on a real Android tablet. It has also
+been shown on a real TV. The screen follows the language of the device: Dutch or English.
 
 ## What you need
 
