@@ -1,0 +1,13 @@
+{
+  "type": "plugin",
+  "domain": "music_screen",
+  "stage": "alpha",
+  "name": "Music Screen",
+  "description": "Shows what is playing full screen on a TV, tablet or other browser: artist photos and logo, the cover with a spinning CD, and lyrics that follow the music. Devices on your home network open the page without signing in, so anyone on that network can see what is playing. TVs with Google Cast appear in the Show dashboard menu; the page is shown there through DashCast, a public Cast app of a third party that is told the local address of the page.",
+  "codeowners": ["@discocandyproductions"],
+  "provides": ["visualizer"],
+  "requirements": ["PyChromecast>=14.0.0"],
+  "documentation": "https://github.com/discocandyproductions/music-screen#readme",
+  "multi_instance": false,
+  "mdns_discovery": ["_googlecast._tcp.local."]
+}

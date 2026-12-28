@@ -1,0 +1,33 @@
+{
+  "manifest": {
+    "name": "Music Screen",
+    "description": "Shows what is playing full screen on a TV, tablet or other browser on your home network: artist photos and logo, the cover with a spinning CD, and lyrics that follow the music. No sign-in is needed on the screen itself."
+  },
+  "config_entries": {
+    "address": {
+      "label": "Open this address on your tablet or TV: {0}"
+    },
+    "player": {
+      "label": "Player to show",
+      "description": "Which player the page follows. A TV you pick in the Show dashboard menu always follows the player you were looking at.",
+      "options": {
+        "__auto__": "Automatic (whatever is playing)"
+      }
+    },
+    "show_lyrics": {
+      "label": "Show lyrics"
+    },
+    "moving_words": {
+      "label": "Animate the lyrics",
+      "description": "Turn this off when a slow tablet does not keep up."
+    },
+    "spinning_cd": {
+      "label": "Spin the CD",
+      "description": "Turn this off when a slow tablet does not keep up."
+    },
+    "photo_seconds": {
+      "label": "Seconds per artist photo",
+      "description": "0 keeps the same photo."
+    }
+  }
+}

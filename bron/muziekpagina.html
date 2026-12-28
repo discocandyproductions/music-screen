@@ -1,0 +1,2207 @@
+<!doctype html>
+<meta charset="utf-8">
+<!--
+  MUZIEKPAGINA IN KODI-STIJL (zoals Aeon Tajo)
+  Toont: wisselende artiestfoto's, songtekst, hoes met de cd ernaast,
+  logo, titel, album, speeltijd en kwaliteit. Tik op de hoes voor alle info.
+
+  Los openen in een browser op de pc is het handigst om te testen.
+  In PhoneBox: plak dit hele bestand in het veld "HTML" van een widget "Aangepaste HTML".
+-->
+
+<style>
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #0b0e13;
+    color: #fff;
+    font-family: Quicksand, "Segoe UI", system-ui, sans-serif;
+  }
+
+
+  /* ---------- Achtergrond ----------
+     Zonder fanart zie je de hoes, heel klein geladen en daarna uitgerekt.
+     Uitrekken geeft vanzelf een zachte waas, en is licht genoeg voor een oudere tablet. */
+
+  #achtergrond {
+    position: fixed;
+    top: -10%;
+    left: -10%;
+    width: 120%;
+    height: 120%;
+    object-fit: cover;
+    opacity: 0.6;
+  }
+
+  /* Twee foto's op elkaar. Zo kan de ene rustig overgaan in de andere. */
+  .foto {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+    opacity: 0;
+    transition: opacity 1.2s;
+  }
+
+  .foto.zichtbaar { opacity: 1; }
+
+  /* Een donkere laag, zodat de tekst op elke foto leesbaar blijft */
+  #donker {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.9) 100%);
+  }
+
+
+  /* ---------- Songtekst: de eerste woorden groot en gekleurd, de rest wit ---------- */
+
+  #songtekstVak {
+    position: fixed;
+    top: 6vh;
+    left: 25vw;
+    width: 50vw;
+    height: 43vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-shadow: 0 0.3vh 0.8vh rgba(0, 0, 0, 0.7);
+  }
+
+  #regelGroot {
+    max-width: 100%;
+    font-family: Fredoka, sans-serif;
+    font-size: 13vh;
+    font-weight: 600;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  /* Een smaller lettertype, om en om. Dat geeft afwisseling, net als in Kodi. */
+  #regelGroot.smal {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16vh;
+    font-weight: 400;
+    line-height: 0.95;
+  }
+
+  #regelGroot span {
+    display: inline-block;
+    margin: 0 0.12em;
+  }
+
+  #regelKlein {
+    max-width: 100%;
+    margin-top: 1vh;
+    font-family: Fredoka, sans-serif;
+    font-size: 5vh;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  /* Alleen verschuiven, draaien en vergroten. Dat kost een tablet het minst. */
+  @keyframes draaiIn  { from { transform: rotate(-200deg) scale(0.1); opacity: 0; } }
+  @keyframes valIn    { from { transform: translateY(-60vh); opacity: 0; } }
+  @keyframes schuifIn { from { transform: translateX(-50vw); opacity: 0; } }
+  @keyframes groeiIn  { from { transform: scale(0.1); opacity: 0; } }
+
+
+  /* ---------- Hoes, met de cd erachter ---------- */
+
+  #hoesVak {
+    position: fixed;
+    left: 3vw;
+    bottom: 5vh;
+    width: 43vh;
+    height: 43vh;
+    max-width: 24vw;
+    max-height: 24vw;
+    cursor: pointer;
+  }
+
+  /* De cd komt af en toe rechts achter de hoes vandaan.
+     Er zijn twee lagen: de buitenste schuift, de binnenste draait. */
+  #cdVak {
+    position: absolute;
+    top: 2%;
+    left: 4%;
+    width: 96%;
+    height: 96%;
+    transition: transform 1.4s ease-in-out;
+  }
+
+  .metCd.cdEruit #cdVak { transform: translateX(45%); }
+
+  #cd {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+    animation: draaien 6s linear infinite;
+    animation-play-state: paused;
+  }
+
+  #cd.draait { animation-play-state: running; }
+
+  @keyframes draaien {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* De voorkant ligt boven op de cd */
+  #voorkant {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    box-shadow: 0 1vh 4vh rgba(0, 0, 0, 0.8);
+  }
+
+  #hoes {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---------- Vervanger als er geen hoes is: een platenhoes met een plaat ----------
+     Alles is getekend met kleurverlopen, dus er is geen extra bestand nodig. */
+  #geenHoes {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 7%;
+    background: linear-gradient(135deg, #2c3646 0%, #171d27 100%);
+  }
+
+  /* De plaat met groeven. De lichte banen laten zien dat hij draait. */
+  #plaat {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.13) 50%, transparent 62%),
+      repeating-radial-gradient(circle, #0c0e12 0, #0c0e12 0.5vh, #1b1f27 0.6vh, #0c0e12 0.7vh);
+    animation: draaien 6s linear infinite;
+    animation-play-state: paused;
+  }
+
+  #plaat.draait { animation-play-state: running; }
+
+  /* Het etiket in het midden, met een gaatje */
+  #etiket {
+    position: absolute;
+    top: 32%;
+    left: 32%;
+    width: 36%;
+    height: 36%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #10141b 0, #10141b 9%, transparent 10%),
+      linear-gradient(180deg, #f0b429 0%, #f0b429 50%, #d9822b 50%, #d9822b 100%);
+  }
+
+
+  /* ---------- Rechtsonder: logo, nummer, album en artiest ---------- */
+
+  #tekstVak {
+    position: fixed;
+    right: 3vw;
+    bottom: 5vh;
+    width: 36vw;
+    text-align: right;
+    cursor: pointer;
+  }
+
+  #logoVak {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    height: 15vh;
+  }
+
+  /* "contain" zorgt dat een logo nooit wordt afgesneden of uitgerekt */
+  #logo {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: right bottom;
+  }
+
+  /* Alleen zichtbaar als er geen logo is */
+  #artiestGroot {
+    max-height: 15vh;
+    overflow: hidden;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 7.5vh;
+    line-height: 1;
+    letter-spacing: 0.03em;
+  }
+
+  #titel {
+    max-height: 12.4vh;
+    margin-top: 2vh;
+    overflow: hidden;
+    font-size: 5.2vh;
+    line-height: 1.18;
+  }
+
+  #album {
+    max-height: 9vh;
+    margin-top: 0.8vh;
+    overflow: hidden;
+    font-size: 3.6vh;
+    line-height: 1.2;
+    color: #d5dbe3;
+  }
+
+  #artiestRij {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 13vh;
+    margin-top: 1.8vh;
+    font-size: 2.7vh;
+  }
+
+  #artiestRij small {
+    display: block;
+    font-size: 2.4vh;
+    color: #4fb8b0;
+  }
+
+  #artiestfoto {
+    width: 13vh;
+    height: 13vh;
+    margin-left: 1.4vw;
+    object-fit: cover;
+  }
+
+
+  /* ---------- Onderin: speeltijd, genre en kwaliteit ---------- */
+
+  #onderin {
+    position: fixed;
+    left: 38vw;
+    bottom: 5vh;
+    width: 22vw;
+    font-size: 2.6vh;
+  }
+
+  #tijd {
+    margin-bottom: 1.6vh;
+    font-size: 4vh;
+  }
+
+  #infoRegel { color: #8fd3cd; }
+
+
+  /* ---------- Infoscherm: ligt over de pagina heen, tik om het te sluiten ---------- */
+  #infoScherm {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    overflow: auto;
+    padding: 5vh 7vw;
+    background: rgba(8, 11, 16, 0.95);
+    cursor: pointer;
+  }
+
+  .infoKop {
+    margin: 3vh 0 1vh;
+    font-size: 3vh;
+    font-weight: 700;
+    color: #ffd166;
+  }
+
+  .infoKop:first-child { margin-top: 0; }
+
+  .infoFeit {
+    font-size: 2.3vh;
+    line-height: 1.6;
+  }
+
+  .infoNaam { color: #a7b0bd; }
+
+  .infoVerhaal {
+    max-width: 70vh;
+    margin-top: 1.2vh;
+    font-size: 2.3vh;
+    line-height: 1.6;
+    white-space: pre-line;
+    color: #d5dbe3;
+  }
+
+
+  /* ---------- Artiesteninfo over de volle breedte ----------
+     Deze strook wisselt af met de hoes, de titel en de speeltijd.
+     Alleen de doorzichtigheid verandert, want dat kost een tablet weinig. */
+
+  #hoesVak, #tekstVak, #onderin { transition: opacity 0.8s; }
+
+  .metArtiestinfo #hoesVak,
+  .metArtiestinfo #tekstVak,
+  .metArtiestinfo #onderin {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #artiestStrook {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 47vh;
+    padding: 3vh 3vw 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.7) 25%, rgba(0, 0, 0, 0.85) 100%);
+  }
+
+  .metArtiestinfo #artiestStrook {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  #strookKop {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 14vh;
+  }
+
+  #strookNaam {
+    max-height: 13vh;
+    overflow: hidden;
+    font-family: Fredoka, sans-serif;
+    font-size: 6vh;
+    font-weight: 600;
+    line-height: 1.08;
+    text-transform: uppercase;
+  }
+
+  #strookGenre {
+    height: 4vh;
+    margin-top: 0.6vh;
+    overflow: hidden;
+    font-size: 2.8vh;
+    color: #8fd3cd;
+  }
+
+  #strookLogo {
+    max-width: 24vw;
+    max-height: 100%;
+    margin-left: 3vw;
+    object-fit: contain;
+  }
+
+  #strookVerhaal {
+    height: 20vh;
+    margin-top: 0.8vh;
+    overflow: hidden;
+    font-size: 3.1vh;
+    line-height: 1.5;
+  }
+
+
+  /* ---------- Staand scherm, zoals op de tablet ---------- */
+
+  @media (orientation: portrait) {
+    #songtekstVak { top: 4vh; left: 4vw; width: 92vw; height: 38vh; }
+    #regelGroot { font-size: 9.5vh; }
+    #regelGroot.smal { font-size: 12vh; }
+    #regelKlein { font-size: 3.6vh; }
+
+    #hoesVak {
+      left: 5vw;
+      bottom: 13vh;
+      width: 33vw;
+      height: 33vw;
+      max-width: 34vh;
+      max-height: 34vh;
+    }
+
+    /* Hier is minder ruimte, dus de cd schuift iets minder ver uit */
+    .metCd.cdEruit #cdVak { transform: translateX(35%); }
+
+    #tekstVak { right: 5vw; bottom: 13vh; width: 44vw; }
+    #logoVak { height: 11vh; }
+    #artiestGroot { max-height: 11vh; font-size: 5.4vh; }
+    #titel { max-height: 8.6vh; margin-top: 1.4vh; font-size: 3.6vh; }
+    #album { max-height: 6.6vh; font-size: 2.7vh; }
+    #artiestRij { height: 9vh; margin-top: 1.4vh; font-size: 2.1vh; }
+    #artiestRij small { font-size: 1.9vh; }
+    #artiestfoto { width: 9vh; height: 9vh; margin-left: 3vw; }
+
+    #onderin {
+      left: 5vw;
+      right: 5vw;
+      bottom: 4.5vh;
+      width: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 2vh;
+    }
+
+    #artiestStrook { height: 55vh; padding: 3vh 5vw 0; }
+    #strookKop { height: 10vh; }
+    #strookNaam { max-height: 9.5vh; font-size: 4.4vh; }
+    #strookGenre { height: 3.2vh; font-size: 2.2vh; }
+    #strookLogo { max-width: 36vw; }
+    #strookVerhaal { height: 32vh; font-size: 2.5vh; }
+
+    #tijd { flex-shrink: 0; margin: 0 4vw 0 0; font-size: 2.9vh; }
+    #infoRegel { text-align: right; }
+  }
+
+  @media (orientation: landscape) {
+    .infoKop     { font-size: 4.5vh; }
+    .infoFeit    { font-size: 3.4vh; }
+    .infoVerhaal { font-size: 3.4vh; max-width: 110vh; }
+  }
+
+
+  /* ---------- Melding als er niets speelt of als er iets misgaat ---------- */
+
+  #melding {
+    position: fixed;
+    left: 0;
+    top: 42%;
+    width: 100%;
+    padding: 0 8vw;
+    text-align: center;
+    font-size: 3vh;
+    line-height: 1.5;
+    color: #a7b0bd;
+  }
+
+  /* ---------- Testvak: laat zien wat Music Assistant over de artiest weet ---------- */
+
+  /* Een klein regeltje dat laat zien waar het logo en de cd vandaan komen */
+  #bronregel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 0.8vh 2vw;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 1.55vh;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  /* Alleen zichtbaar als Music Assistant een oude koppeling gebruikt */
+  #herstelKnop {
+    position: fixed;
+    left: 4vw;
+    right: 4vw;
+    bottom: 6vh;
+    z-index: 3;
+    padding: 2vh 3vw;
+    border: 0;
+    border-radius: 1.5vh;
+    background: #f0b429;
+    color: #14181f;
+    font: inherit;
+    font-size: 2.2vh;
+    cursor: pointer;
+  }
+
+  #testvak {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 60%;
+    overflow: auto;
+    padding: 2vh 4vw 6vh;
+    background: rgba(0, 0, 0, 0.92);
+    font-size: 2vh;
+    line-height: 1.6;
+    text-align: left;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+
+  /* "!important" is nodig, omdat de regels hierboven anders winnen */
+  .verborgen { display: none !important; }
+</style>
+
+
+<img id="achtergrond" class="verborgen" alt="">
+<img id="foto1" class="foto" alt="">
+<img id="foto2" class="foto" alt="">
+<div id="donker"></div>
+
+<div id="pagina" class="verborgen">
+
+  <div id="songtekstVak" class="verborgen">
+    <div id="regelGroot"></div>
+    <div id="regelKlein"></div>
+  </div>
+
+  <div id="hoesVak">
+    <div id="cdVak" class="verborgen"><img id="cd" alt=""></div>
+    <div id="voorkant">
+      <img id="hoes" class="verborgen" alt="">
+      <div id="geenHoes" class="verborgen"><div id="plaat"><div id="etiket"></div></div></div>
+    </div>
+  </div>
+
+  <div id="tekstVak">
+    <div id="logoVak">
+      <img id="logo" class="verborgen" alt="">
+      <div id="artiestGroot"></div>
+    </div>
+    <div id="titel"></div>
+    <div id="album"></div>
+    <div id="artiestRij">
+      <div><small>Artiest</small><span id="artiest"></span></div>
+      <img id="artiestfoto" class="verborgen" alt="">
+    </div>
+  </div>
+
+  <div id="onderin">
+    <div id="tijd"></div>
+    <div id="infoRegel" class="verborgen"></div>
+  </div>
+
+  <div id="artiestStrook">
+    <div id="strookKop">
+      <div id="strookNaam"></div>
+      <img id="strookLogo" class="verborgen" alt="">
+    </div>
+    <div id="strookGenre"></div>
+    <div id="strookVerhaal"></div>
+  </div>
+
+</div>
+
+<div id="infoScherm" class="verborgen"></div>
+
+<div id="testvak" class="verborgen"></div>
+<div id="bronregel" class="verborgen"></div>
+<button id="herstelKnop" class="verborgen" type="button"></button>
+
+<div id="melding">Verbinden met Music Assistant...</div>
+
+
+<script>
+(function () {
+  'use strict';
+
+
+  // ==================== INSTELLINGEN ====================
+
+  var MUSIC_ASSISTANT_ADRES = '192.168.1.10:8095';
+
+  // Maak deze sleutel in Music Assistant, bij je profiel.
+  // Deel dit bestand niet meer zodra de sleutel is ingevuld.
+  var TOEGANGSSLEUTEL = 'PLAK_HIER_JE_SLEUTEL';   // ← AANPASSEN
+
+  // Leeg = volg vanzelf de speler die nu muziek afspeelt.
+  // Of vul een naam in, precies zoals Music Assistant die toont.
+  var VASTE_SPELER = '';                          // ← AANPASSEN (mag leeg blijven)
+
+  // Zoveel seconden blijft een artiestfoto staan. 0 = niet wisselen.
+  var FOTO_WISSELT_NA = 20;                       // ← AANPASSEN (mag zo blijven)
+
+  // Na zoveel seconden komt de artiesteninfo onderaan in beeld. 0 = nooit.
+  var ARTIESTINFO_NA = 60;                        // ← AANPASSEN (mag zo blijven)
+
+  // Zoveel seconden blijft de artiesteninfo staan
+  var ARTIESTINFO_DUUR = 20;                      // ← AANPASSEN (mag zo blijven)
+
+  // false = de woorden van de songtekst verschijnen zonder beweging
+  var WOORDEN_BEWEGEN = true;                     // ← AANPASSEN (mag zo blijven)
+
+  // false = de cd staat stil. Handig als de tablet het draaien te zwaar vindt.
+  var CD_DRAAIT = true;                           // ← AANPASSEN (mag zo blijven)
+
+  // false = toon geen extra info, zoals jaar, genre en het verhaal over de artiest
+  var INFO_TONEN = true;                          // ← AANPASSEN (mag zo blijven)
+
+  // false = toon geen songtekst
+  var SONGTEKST_TONEN = true;                     // ← AANPASSEN (mag zo blijven)
+
+  // Loopt de tekst niet gelijk met de muziek? Schuif hem dan op, in seconden.
+  // Komt de tekst te laat: vul bijvoorbeeld 0.5 in. Te vroeg: -0.5.
+  var SONGTEKST_VERSCHUIVING = 0;                 // ← AANPASSEN (mag op 0 blijven)
+
+  // Music Assistant kan bij een artiest nog een oud pad onthouden. Dan laadt je logo niet.
+  // true  = de pagina laat zo'n oud pad vanzelf los. Je bestanden blijven staan.
+  // false = je krijgt een gele knop en beslist het per artiest zelf.
+  var OUD_PAD_AUTOMATISCH_HERSTELLEN = true;      // ← AANPASSEN (mag zo blijven)
+
+  // true = toon onderaan een klein regeltje met de bron van het logo en de cd.
+  // Tik op dat regeltje voor alle details.
+  // Zet op false zodra alles werkt.
+  var TESTVAK_TONEN = true;                       // ← AANPASSEN (later op false)
+
+
+  // ==================== GEHEUGEN VAN DE PAGINA ====================
+
+  var verbinding = null;
+  var volgendBerichtnummer = 1;
+
+  // Vragen waarop nog een antwoord moet komen, per berichtnummer
+  var openVragen = {};
+
+  // Alle wachtrijen van Music Assistant, per id (elke speler heeft er een)
+  var wachtrijen = {};
+
+  // Eigen logo's die al geladen zijn. Zo vragen we per artiest maar een keer.
+  // "Geen logo" onthouden we bewust niet: Music Assistant leest
+  // afbeeldingen soms pas in nadat het nummer al speelt.
+  var bekendeLogos = {};
+
+  // Na zoveel seconden kijken we opnieuw, zolang er nog geen logo is
+  var HERHAAL_NA_SECONDEN = [5, 15, 30, 60];
+  var herhaalTimer = null;
+  var huidigeArtiest = null;
+  var huidigAlbum = null;
+  var huidigeHoes = null;
+
+  var getoondNummer = '';
+  var getoondeArtiest = '';
+  var getoondAlbum = '';
+  var wachttijdNaFout = 2000;
+
+
+  // ==================== HULPFUNCTIES ====================
+
+  function vind(id) {
+    return document.getElementById(id);
+  }
+
+  function toon(id, zichtbaar) {
+    vind(id).classList.toggle('verborgen', !zichtbaar);
+  }
+
+  function toonMelding(tekst) {
+    vind('melding').textContent = tekst;
+    toon('melding', true);
+    toon('pagina', false);
+    toon('bronregel', false);
+    toon('testvak', false);
+    toon('achtergrond', false);
+    wisFotos();
+    clearTimeout(strookTimer);
+    vind('pagina').classList.remove('metArtiestinfo');
+
+    // Vergeet wat er stond, zodat het volgende nummer zeker opnieuw wordt getekend
+    getoondNummer = '';
+    getoondeArtiest = '';
+    getoondAlbum = '';
+  }
+
+  // Music Assistant levert elke afbeelding zelf uit, ook bestanden uit je eigen mappen.
+  // Toegestane maten: 0 (origineel), 80, 160, 256, 512 en 1024.
+  function maakAfbeeldingsadres(afbeelding, maat, soort) {
+    if (!afbeelding || !afbeelding.proxy_id) return '';
+
+    return 'http://' + MUSIC_ASSISTANT_ADRES + '/imageproxy/' + afbeelding.proxy_id +
+      '?size=' + maat + '&fmt=' + soort;
+  }
+
+
+  // ==================== TESTVAK ====================
+
+  // De uitslag van de hoes bewaren we apart. Het testvak wordt opnieuw
+  // geschreven zodra de artiest binnenkomt, en dan zou de uitslag verdwijnen.
+  var hoesUitslag = '';
+
+  function vulHoesUitslagAan(regel) {
+    hoesUitslag += '\n- ' + regel;
+    vulTestAan(regel);
+  }
+
+  function schrijfTest(tekst) {
+    if (!TESTVAK_TONEN) return;
+
+    vind('testvak').textContent = tekst + hoesUitslag;
+  }
+
+  // Onthoudt per onderdeel waar de afbeelding vandaan komt
+  var bronnen = { Hoes: '', Logo: '', Cd: '', Tekst: '' };
+
+  function toonBron(onderdeel, afbeelding) {
+    if (!TESTVAK_TONEN) return;
+
+    if (!afbeelding) {
+      bronnen[onderdeel] = 'geen';
+    } else if (isEigenBestand(afbeelding)) {
+      bronnen[onderdeel] = 'EIGEN BESTAND';
+    } else {
+      bronnen[onderdeel] = 'internet (' + afbeelding.provider + ')';
+    }
+
+    schrijfBronregel();
+  }
+
+  function toonTekstbron(tekst) {
+    if (!TESTVAK_TONEN || !SONGTEKST_TONEN) return;
+
+    bronnen.Tekst = tekst;
+    schrijfBronregel();
+  }
+
+  function schrijfBronregel() {
+    vind('bronregel').textContent = 'Hoes: ' + (bronnen.Hoes || 'zoeken') +
+      '   |   Logo: ' + (bronnen.Logo || 'zoeken') +
+      '   |   Cd: ' + (bronnen.Cd || 'zoeken') +
+      (SONGTEKST_TONEN ? '   |   Tekst: ' + (bronnen.Tekst || 'zoeken') : '') + '   |   Details';
+    toon('bronregel', true);
+  }
+
+  function vulTestAan(regel) {
+    if (TESTVAK_TONEN) vind('testvak').textContent += '\n- ' + regel;
+  }
+
+  // Eigen bestanden met hun hele pad, logo's van internet alleen met de bestandsnaam
+  function korteNaam(logo) {
+    var pad = String(logo.path || '');
+    return isEigenBestand(logo) ? pad : pad.split('/').pop();
+  }
+
+  // Zet op een rij welke mappen en afbeeldingen Music Assistant bij deze artiest kent.
+  // Daaraan zie je of het misgaat bij het vinden of pas bij het tonen.
+  function beschrijfArtiest(artiest, logos) {
+    var regels = ['TESTVAK', 'Artiest: ' + artiest.name, ''];
+    var koppelingen = artiest.provider_mappings || [];
+    var afbeeldingen = (artiest.metadata && artiest.metadata.images) || [];
+    var eigen = afbeeldingen.filter(isEigenBestand);
+
+    regels.push('Bronnen van deze artiest:');
+    koppelingen.forEach(function (koppeling) {
+      var isMap = String(koppeling.provider_domain || '').indexOf('filesystem') === 0;
+
+      // Zonder gevonden map kan Music Assistant ook geen eigen logo lezen
+      var map = isMap ? ', map: ' + (koppeling.url || 'GEEN MAP GEVONDEN') : '';
+      regels.push('- ' + (koppeling.provider_instance || koppeling.provider_domain) + map);
+    });
+
+    regels.push('', 'Eigen afbeeldingen: ' + eigen.length);
+    eigen.forEach(function (afbeelding) {
+      // Het volledige pad laat zien of Music Assistant nog in de juiste map kijkt
+      regels.push('- ' + afbeelding.type + ': ' + afbeelding.path + ' (' + afbeelding.provider + ')');
+    });
+
+    regels.push('Afbeeldingen van internet: ' + (afbeeldingen.length - eigen.length));
+    regels.push('', 'Logo\'s, in volgorde van voorkeur:');
+    logos.forEach(function (logo) {
+      regels.push('- ' + korteNaam(logo) + ' (' + logo.provider + ')' +
+        (logo.proxy_id ? '' : ': BRON NIET BESCHIKBAAR'));
+    });
+    if (!logos.length) regels.push('- GEEN');
+
+    regels.push('', 'Laden:');
+
+    return regels.join('\n');
+  }
+
+
+  // ==================== OUDE KOPPELING HERSTELLEN ====================
+  //
+  // Waarom: als de muziekmap in Music Assistant is veranderd, kan een artiest
+  // nog aan het oude pad vastzitten, bijvoorbeeld "Oude map/Artiest" naast
+  // "2 Unlimited". Music Assistant leest alleen de eerste koppeling, en vindt
+  // je logo dan niet. Het menu van Music Assistant kan dit zelf niet oplossen.
+  //
+  // Er verandert niets aan je bestanden, alleen aan de lijst van Music Assistant.
+
+  var gevondenArtiest = null;
+  var herstelPlan = null;
+
+  function verbergHerstel() {
+    herstelPlan = null;
+    toon('herstelKnop', false);
+  }
+
+  // Zoekt de koppeling waar het mislukte logo bij hoort. We noemen die alleen
+  // "oud" als dezelfde bron ook een koppeling heeft met hetzelfde pad,
+  // maar dan zonder de map ervoor.
+  function zoekOudeKoppeling(artiest, logo) {
+    var koppelingen = (artiest && artiest.provider_mappings) || [];
+
+    return koppelingen.filter(function (oud) {
+      var hoortBijLogo = oud.url && oud.provider_instance === logo.provider &&
+        String(logo.path).indexOf(oud.url + '/') === 0;
+
+      return hoortBijLogo && koppelingen.some(function (nieuw) {
+        return nieuw.url && nieuw.provider_instance === oud.provider_instance &&
+          oud.url.slice(-nieuw.url.length - 1) === '/' + nieuw.url;
+      });
+    })[0] || null;
+  }
+
+  // Bronnen waarvan we net een eigen bestand konden laden. Alleen dan weten we
+  // zeker dat het pad fout is, en niet dat je netwerkmap even onbereikbaar is.
+  var werkendeBronnen = {};
+
+  // Per artiest hooguit een keer vanzelf proberen, anders kan het blijven herhalen
+  var alGeprobeerd = {};
+
+  function meldWerkendBestand(afbeelding) {
+    if (!isEigenBestand(afbeelding)) return;
+
+    werkendeBronnen[afbeelding.provider] = true;
+    herstelVanzelf();
+  }
+
+  function herstelVanzelf() {
+    var plan = herstelPlan;
+    if (!OUD_PAD_AUTOMATISCH_HERSTELLEN || !plan || plan.bezig) return;
+    if (!werkendeBronnen[plan.koppeling.provider_instance]) return;
+    if (alGeprobeerd[plan.artiest.item_id]) return;
+
+    alGeprobeerd[plan.artiest.item_id] = true;
+    plan.bevestigd = true;
+    voerHerstelUit();
+  }
+
+  function biedHerstelAan(logo) {
+    if (herstelPlan || !isEigenBestand(logo)) return;
+    if (!OUD_PAD_AUTOMATISCH_HERSTELLEN && !TESTVAK_TONEN) return;
+
+    // Alleen een artiest uit de bibliotheek heeft koppelingen om te herstellen
+    if (!gevondenArtiest || gevondenArtiest.provider !== 'library') return;
+
+    var koppeling = zoekOudeKoppeling(gevondenArtiest, logo);
+    if (!koppeling) return;
+
+    herstelPlan = { artiest: gevondenArtiest, koppeling: koppeling, sleutel: getoondeArtiest };
+
+    if (OUD_PAD_AUTOMATISCH_HERSTELLEN) {
+      herstelVanzelf();
+      return;
+    }
+
+    vind('herstelKnop').textContent = 'Eigen logo van ' + gevondenArtiest.name + ' herstellen';
+    toon('herstelKnop', true);
+  }
+
+  function voerHerstelUit() {
+    var plan = herstelPlan;
+    if (!plan || plan.bezig || verbinding.readyState !== 1) return;
+
+    // Twee keer tikken, zodat een verkeerde aanraking niets verandert
+    if (!plan.bevestigd) {
+      plan.bevestigd = true;
+      vind('herstelKnop').textContent = 'Oude koppeling "' + plan.koppeling.url +
+        '" loslaten? Je bestanden blijven staan. Tik nog een keer om door te gaan.';
+      return;
+    }
+
+    plan.bezig = true;
+    vind('herstelKnop').textContent = 'Bezig met herstellen...';
+
+    function meldFout(fout) {
+      plan.bezig = false;
+      plan.bevestigd = false;
+      if (herstelPlan !== plan) return;
+
+      vind('herstelKnop').textContent = 'Herstellen mislukt: ' + fout;
+      vulTestAan('MISLUKT, oud pad herstellen: ' + fout);
+    }
+
+    vraag('music/remove_provider_mapping', {
+      media_type: 'artist',
+      db_id: String(plan.artiest.item_id),
+      mapping: plan.koppeling
+    }, function () {
+
+      // Nu leest Music Assistant de overgebleven map, met je eigen logo erin
+      vraag('metadata/update_metadata', {
+        item: 'library://artist/' + plan.artiest.item_id,
+        force_refresh: true
+      }, function () {
+        if (herstelPlan === plan) verbergHerstel();
+
+        delete bekendeLogos[plan.sleutel];
+
+        // Speelt deze artiest nog, dan meteen opnieuw kijken
+        if (huidigeArtiest && getoondeArtiest === plan.sleutel) {
+          clearTimeout(herhaalTimer);
+          vraagLogoOp(huidigeArtiest, 0);
+        }
+      }, meldFout);
+    }, meldFout);
+  }
+
+
+  // ==================== LOGO KIEZEN ====================
+
+  // Je eigen logo's gaan altijd voor. Deze bronnen lezen uit je eigen mappen.
+  function isEigenBestand(afbeelding) {
+    var bron = String(afbeelding.provider || '');
+    return bron.indexOf('filesystem') === 0 || bron.indexOf('local_metadata') === 0;
+  }
+
+  // Geeft alle afbeeldingen van een soort terug, je eigen bestanden vooraan.
+  // Werkt voor logo's (bij de artiest) en voor cd-art (bij het album).
+  function zoekAfbeeldingen(item, soort) {
+    var alle = (item && item.metadata && item.metadata.images) || [];
+
+    var passend = alle.filter(function (afbeelding) {
+      return afbeelding.type === soort;
+    });
+
+    var eigen = passend.filter(isEigenBestand);
+    var andere = passend.filter(function (afbeelding) {
+      return !isEigenBestand(afbeelding);
+    });
+
+    return eigen.concat(andere);
+  }
+
+  function toonArtiestnaam() {
+    toon('logo', false);
+    toon('artiestGroot', true);
+  }
+
+  // Probeert afbeeldingen een voor een, tot er een echt laadt.
+  // Waarom: Music Assistant kan een bestand noemen dat het niet meer kan uitleveren,
+  // bijvoorbeeld omdat de bron is verwijderd of vervangen.
+  //
+  // isNogNodig: geeft false als er ondertussen iets anders speelt
+  function probeerAfbeeldingen(afbeeldingen, isNogNodig, alsGelukt, alsNietsLukt, alsMislukt) {
+    var pogingen = [];
+
+    afbeeldingen.forEach(function (afbeelding) {
+      // Zonder proxy_id kan Music Assistant dit bestand nu niet uitleveren
+      if (!afbeelding.proxy_id) return;
+
+      // Een logo en een cd hebben doorzichtige delen, dat kan alleen met png.
+      // Voor een hoes is jpeg veel kleiner, dus sneller op de tablet.
+      var isDoorzichtig = afbeelding.type === 'logo' || afbeelding.type === 'discart';
+
+      // Eerst een passende maat. Lukt dat niet, dan het originele bestand.
+      pogingen.push({
+        afbeelding: afbeelding,
+        adres: maakAfbeeldingsadres(afbeelding, 1024, isDoorzichtig ? 'png' : 'jpeg')
+      });
+      pogingen.push({
+        afbeelding: afbeelding,
+        adres: 'http://' + MUSIC_ASSISTANT_ADRES + '/imageproxy/' + afbeelding.proxy_id
+      });
+    });
+
+    function volgende() {
+      if (!isNogNodig()) return;
+
+      var poging = pogingen.shift();
+
+      if (!poging) {
+        alsNietsLukt();
+        return;
+      }
+
+      // Laden buiten beeld, zodat je nooit een leeg vak of kapot plaatje ziet
+      var proef = new Image();
+
+      proef.onload = function () {
+        meldWerkendBestand(poging.afbeelding);
+        if (isNogNodig()) alsGelukt(poging.afbeelding, poging.adres);
+      };
+
+      proef.onerror = function () {
+        if (alsMislukt) alsMislukt(poging.afbeelding);
+        volgende();
+      };
+
+      proef.src = poging.adres;
+    }
+
+    volgende();
+  }
+
+  function probeerLogos(logos, sleutel, alsNietsLukt) {
+    var misluktEigenLogo = null;
+
+    // Herstel is alleen nodig als geen enkel eigen logo wilde laden
+    function controleerHerstel() {
+      if (misluktEigenLogo) biedHerstelAan(misluktEigenLogo);
+    }
+
+    probeerAfbeeldingen(logos, function () {
+      return getoondeArtiest === sleutel;
+
+    }, function (logo, adres) {
+      vulTestAan('GELUKT: ' + korteNaam(logo) + ' (' + logo.provider + ')');
+
+      // Alleen je eigen logo onthouden. Is het een logo van internet,
+      // dan kijken we bij het volgende nummer weer of het jouwe er is.
+      if (isEigenBestand(logo)) {
+        bekendeLogos[sleutel] = adres;
+        verbergHerstel();
+      } else {
+        controleerHerstel();
+      }
+
+      toonBron('Logo', logo);
+      zetLogoInBeeld(adres);
+
+    }, function () {
+      toonBron('Logo', null);
+      toonArtiestnaam();
+      controleerHerstel();
+      alsNietsLukt();
+
+    }, function (logo) {
+      vulTestAan('MISLUKT: ' + korteNaam(logo) + ' (' + logo.provider + ')');
+      misluktEigenLogo = misluktEigenLogo || (isEigenBestand(logo) ? logo : null);
+    });
+  }
+
+  function zetLogoInBeeld(adres) {
+    vind('logo').src = adres;
+    toon('logo', true);
+    toon('artiestGroot', false);
+  }
+
+
+  function artiestSleutel(artiest) {
+    return artiest ? artiest.provider + '/' + artiest.item_id : 'geen';
+  }
+
+  // Start het zoeken voor een nieuwe artiest
+  function zoekLogo(artiest) {
+    clearTimeout(herhaalTimer);
+    verbergHerstel();
+    huidigeArtiest = artiest || null;
+
+    if (!artiest || !artiest.item_id) {
+      schrijfTest('TESTVAK\nDit nummer heeft geen artiest in Music Assistant.');
+      toonBron('Logo', null);
+      toonArtiestnaam();
+      return;
+    }
+
+    var bekendLogo = bekendeLogos[artiestSleutel(artiest)];
+
+    if (bekendLogo) {
+      zetLogoInBeeld(bekendLogo);
+    } else {
+      toonArtiestnaam();
+      vraagLogoOp(artiest, 0);
+    }
+  }
+
+  function vraagLogoOp(artiest, poging) {
+    var sleutel = artiestSleutel(artiest);
+
+    // Plan een nieuwe poging, tenzij we het al vaak genoeg hebben geprobeerd
+    function probeerLater() {
+      if (poging >= HERHAAL_NA_SECONDEN.length) return;
+
+      clearTimeout(herhaalTimer);
+      herhaalTimer = setTimeout(function () {
+        // Zonder verbinding niets sturen. Na het herstellen begint het zoeken vanzelf opnieuw.
+        if (getoondeArtiest === sleutel && verbinding.readyState === 1) {
+          vraagLogoOp(artiest, poging + 1);
+        }
+      }, HERHAAL_NA_SECONDEN[poging] * 1000);
+    }
+
+    // Het nummer zelf bevat alleen de naam van de artiest.
+    // De afbeeldingen staan bij de artiest, dus die vragen we apart op.
+    vraag('music/item', {
+      media_type: 'artist',
+      item_id: artiest.item_id,
+      provider_instance_id_or_domain: artiest.provider
+    }, function (volledigeArtiest) {
+
+      // Alleen verder als deze artiest nog steeds speelt
+      if (getoondeArtiest !== sleutel) return;
+
+      gevondenArtiest = volledigeArtiest;
+
+      var logos = zoekAfbeeldingen(volledigeArtiest, 'logo');
+
+      schrijfTest(beschrijfArtiest(volledigeArtiest, logos));
+      probeerLogos(logos, sleutel, probeerLater);
+    }, function (fout) {
+      if (getoondeArtiest !== sleutel) return;
+
+      schrijfTest('TESTVAK\nMusic Assistant gaf een fout bij het opvragen van ' +
+        artiest.name + ':\n' + fout);
+      toonBron('Logo', null);
+      probeerLater();
+    });
+  }
+
+
+  // ==================== HOES ====================
+
+  function zetHoesInBeeld(hoes, adres) {
+    vind('hoes').src = adres;
+    vind('achtergrond').src = maakAfbeeldingsadres(hoes, 80, 'jpeg');
+
+    toon('hoes', true);
+    toon('achtergrond', true);
+    toon('geenHoes', false);
+  }
+
+  function zetVervangerInBeeld() {
+    toon('hoes', false);
+    toon('achtergrond', false);
+    toon('geenHoes', true);
+  }
+
+  // Volgorde: de hoes van het nummer, dan de thumb van het album,
+  // dan de thumb van de artiest, en als laatste de getekende plaat.
+  // Een hoes kan ook wel bekend zijn, maar niet laden. Daarom proberen we hem echt.
+  function zoekHoes(hoes, album, artiest, kenmerk) {
+    hoesUitslag = '';
+
+    function isNogNodig() {
+      return getoondNummer === kenmerk;
+    }
+
+    function alsGelukt(gevonden, adres) {
+      vulHoesUitslagAan('GELUKT, hoes: ' + korteNaam(gevonden) + ' (' + gevonden.provider + ')');
+      toonBron('Hoes', gevonden);
+      zetHoesInBeeld(gevonden, adres);
+    }
+
+    function alsMislukt(mislukt) {
+      vulHoesUitslagAan('MISLUKT, hoes: ' + korteNaam(mislukt) + ' (' + mislukt.provider + ')');
+    }
+
+    function geefOp() {
+      if (!isNogNodig()) return;
+
+      toonBron('Hoes', null);
+      zetVervangerInBeeld();
+    }
+
+    // Vraagt het album of de artiest op en probeert daarvan de thumb.
+    // Lukt dat niet, dan gaat "alsNietsLukt" verder met de volgende keuze.
+    function probeerThumb(soort, item, alsNietsLukt) {
+      if (!item || !item.item_id) {
+        alsNietsLukt();
+        return;
+      }
+
+      vraag('music/item', {
+        media_type: soort,
+        item_id: item.item_id,
+        provider_instance_id_or_domain: item.provider
+      }, function (volledigItem) {
+        var thumbs = zoekAfbeeldingen(volledigItem, 'thumb');
+        probeerAfbeeldingen(thumbs, isNogNodig, alsGelukt, alsNietsLukt, alsMislukt);
+      }, alsNietsLukt);
+    }
+
+    function probeerArtiest() {
+      if (isNogNodig()) probeerThumb('artist', artiest, geefOp);
+    }
+
+    function probeerAlbum() {
+      probeerThumb('album', album, probeerArtiest);
+    }
+
+    probeerAfbeeldingen(hoes ? [hoes] : [], isNogNodig, alsGelukt, probeerAlbum, alsMislukt);
+  }
+
+
+  // ==================== ARTIESTFOTO'S ALS ACHTERGROND ====================
+
+  // Een nieuw object bij elke andere artiest. Zo herkennen we een foto
+  // die te laat binnenkomt, en die tonen we dan niet meer.
+  var fotos = { lijst: [], plek: 0, timer: null };
+  var voorsteFoto = 'foto1';
+
+  function wisFotos() {
+    clearTimeout(fotos.timer);
+    fotos = { lijst: [], plek: 0, timer: null };
+
+    vind('foto1').classList.remove('zichtbaar');
+    vind('foto2').classList.remove('zichtbaar');
+  }
+
+  function zoekFotos(artiest) {
+    var lijst = zoekAfbeeldingen(artiest, 'fanart').concat(zoekAfbeeldingen(artiest, 'landscape'));
+
+    // Je eigen foto's vooraan, en niet te veel: elke foto kost geheugen
+    lijst = lijst.filter(isEigenBestand).concat(lijst.filter(function (foto) {
+      return !isEigenBestand(foto);
+    })).slice(0, 8);
+
+    var kenmerk = lijst.map(function (foto) { return foto.proxy_id; }).join('|');
+    if (kenmerk === fotos.kenmerk) return;
+
+    clearTimeout(fotos.timer);
+    fotos = { lijst: lijst, plek: 0, timer: null, kenmerk: kenmerk };
+    toonVolgendeFoto();
+  }
+
+  function toonVolgendeFoto() {
+    var reeks = fotos;
+    if (!reeks.lijst.length) return;
+
+    var foto = reeks.lijst[reeks.plek % reeks.lijst.length];
+
+    probeerAfbeeldingen([foto], function () {
+      return fotos === reeks;
+
+    }, function (gevonden, adres) {
+      var achterste = voorsteFoto === 'foto1' ? 'foto2' : 'foto1';
+
+      vind(achterste).src = adres;
+      vind(achterste).classList.add('zichtbaar');
+      vind(voorsteFoto).classList.remove('zichtbaar');
+      voorsteFoto = achterste;
+      reeks.plek++;
+
+      if (reeks.lijst.length > 1 && FOTO_WISSELT_NA > 0) {
+        reeks.timer = setTimeout(toonVolgendeFoto, FOTO_WISSELT_NA * 1000);
+      }
+
+    }, function () {
+      // Deze foto laadt niet, dus sla hem voortaan over
+      reeks.lijst.splice(reeks.lijst.indexOf(foto), 1);
+      toonVolgendeFoto();
+    });
+  }
+
+  // De kleine foto rechtsonder
+  function zoekArtiestfoto(artiest, kenmerk) {
+    probeerAfbeeldingen(zoekAfbeeldingen(artiest, 'thumb'), function () {
+      return getoondNummer === kenmerk;
+    }, function (gevonden, adres) {
+      vind('artiestfoto').src = adres;
+      toon('artiestfoto', true);
+    }, function () {
+      toon('artiestfoto', false);
+    });
+  }
+
+
+  // ==================== CD-ART ====================
+
+  function verbergCd() {
+    toon('cdVak', false);
+    vind('pagina').classList.remove('metCd');
+  }
+
+  function zetCdInBeeld(adres) {
+    vind('cd').src = adres;
+    toon('cdVak', true);
+
+    // Even wachten, anders slaat de browser de schuifbeweging over
+    setTimeout(function () {
+      if (vind('cd').src === adres) vind('pagina').classList.add('metCd');
+    }, 50);
+  }
+
+  // Cd-art hoort bij het album. Heeft het album er geen, dan zie je alleen de hoes.
+  function zoekCd(album, sleutel) {
+    huidigAlbum = album || null;
+    verbergCd();
+
+    if (!album || !album.item_id) {
+      toonBron('Cd', null);
+      return;
+    }
+
+    vraag('music/item', {
+      media_type: 'album',
+      item_id: album.item_id,
+      provider_instance_id_or_domain: album.provider
+    }, function (volledigAlbum) {
+
+      // Het antwoord kan te laat komen, als er al een ander album speelt
+      if (getoondAlbum !== sleutel) return;
+
+      probeerAfbeeldingen(zoekAfbeeldingen(volledigAlbum, 'discart'), function () {
+        return getoondAlbum === sleutel;
+
+      }, function (cd, adres) {
+        vulTestAan('GELUKT, cd: ' + korteNaam(cd) + ' (' + cd.provider + ')');
+        toonBron('Cd', cd);
+        zetCdInBeeld(adres);
+
+      }, function () {
+        toonBron('Cd', null);
+        verbergCd();
+
+      }, function (cd) {
+        vulTestAan('MISLUKT, cd: ' + korteNaam(cd) + ' (' + cd.provider + ')');
+      });
+    });
+  }
+
+
+  // ==================== EXTRA INFO ====================
+  //
+  // Alles komt uit Music Assistant. Wat daar niet bekend is, laten we weg.
+  // Zo zie je nooit lege regels.
+
+  var info = { nummer: null, item: null, album: null, artiest: null, gast: null };
+
+  var ALBUMSOORTEN = {
+    album: 'Album',
+    single: 'Single',
+    ep: 'EP',
+    compilation: 'Verzamelalbum',
+    live: 'Livealbum',
+    soundtrack: 'Soundtrack'
+  };
+
+  function gegevensVan(item) {
+    return (item && item.metadata) || {};
+  }
+
+  // Genres staan niet altijd op dezelfde plek: eerst het nummer, dan het album, dan de artiest
+  function zoekGenres() {
+    var bronnenOpVolgorde = [info.nummer, info.album, info.artiest];
+
+    for (var i = 0; i < bronnenOpVolgorde.length; i++) {
+      var genres = gegevensVan(bronnenOpVolgorde[i]).genres;
+      if (genres && genres.length) return genres.slice().sort().slice(0, 3).join(', ');
+    }
+
+    return '';
+  }
+
+  function zoekJaar() {
+    if (info.album && info.album.year) return String(info.album.year);
+
+    var datum = gegevensVan(info.nummer).release_date || gegevensVan(info.album).release_date;
+    return datum ? String(datum).slice(0, 4) : '';
+  }
+
+  // Bijvoorbeeld "FLAC, 44,1 kHz, 16 bit" of "MP3, 320 kbps"
+  function beschrijfKwaliteit() {
+    var stroom = info.item && info.item.streamdetails;
+    var geluid = stroom && stroom.audio_format;
+    if (!geluid || !geluid.content_type || geluid.content_type === '?') return '';
+
+    var naam = String(geluid.content_type).toUpperCase();
+    var isZonderVerlies = /^(FLAC|WAV|ALAC|AIFF|APE|WAVPACK|DSF|PCM)/.test(naam);
+
+    if (isZonderVerlies) {
+      var kiloHertz = String(geluid.sample_rate / 1000).replace('.', ',');
+      return naam + ', ' + kiloHertz + ' kHz, ' + geluid.bit_depth + ' bit';
+    }
+
+    return geluid.bit_rate ? naam + ', ' + geluid.bit_rate + ' kbps' : naam;
+  }
+
+  function beschrijfDuur(seconden) {
+    if (!seconden) return '';
+
+    var heleSeconden = Math.round(seconden);
+    var rest = heleSeconden % 60;
+    return Math.floor(heleSeconden / 60) + ':' + (rest < 10 ? '0' : '') + rest;
+  }
+
+  function beschrijfVolgende() {
+    var wachtrij = kiesWachtrij();
+    var volgende = wachtrij && wachtrij.next_item;
+    if (!volgende) return '';
+
+    var nummer = volgende.media_item;
+    if (!nummer) return volgende.name || '';
+
+    var namen = (nummer.artists || []).map(function (artiest) {
+      return artiest.name;
+    }).join(', ');
+
+    return nummer.name + (namen ? ' van ' + namen : '');
+  }
+
+  function toonInfoRegel() {
+    var delen = [zoekGenres(), beschrijfKwaliteit()].filter(Boolean);
+
+    vind('infoRegel').textContent = delen.join('  ·  ');
+    toon('infoRegel', INFO_TONEN && delen.length > 0);
+  }
+
+  // Bijvoorbeeld "02. Curiosity", met daaronder "Curiosity (2012)"
+  function toonTitelEnAlbum() {
+    var nummer = info.nummer;
+    var plek = nummer.track_number;
+    var albumnaam = nummer.album ? nummer.album.name : '';
+    var jaar = zoekJaar();
+
+    vind('titel').textContent = (plek ? (plek < 10 ? '0' : '') + plek + '. ' : '') +
+      (nummer.name || info.item.name || '');
+    vind('album').textContent = albumnaam + (albumnaam && jaar ? ' (' + jaar + ')' : '');
+  }
+
+  function toonSpeeltijd() {
+    var wachtrij = kiesWachtrij();
+    if (!wachtrij || !info.item) return;
+
+    // De verschuiving geldt alleen voor de songtekst, niet voor de klok
+    var stand = Math.max(0, speeltijd(wachtrij) - SONGTEKST_VERSCHUIVING);
+    var duur = info.item.duration || info.nummer.duration;
+    if (duur) stand = Math.min(stand, duur);
+
+    vind('tijd').textContent = (beschrijfDuur(Math.floor(stand)) || '0:00') +
+      (duur ? ' / ' + beschrijfDuur(duur) : '');
+  }
+
+  function voegInfoToe(klasse, tekst) {
+    var regel = document.createElement('div');
+    regel.className = klasse;
+    regel.textContent = tekst;
+    vind('infoScherm').appendChild(regel);
+    return regel;
+  }
+
+  function voegFeitToe(naam, waarde) {
+    if (!waarde) return;
+
+    var regel = voegInfoToe('infoFeit', '');
+    var label = document.createElement('span');
+    label.className = 'infoNaam';
+    label.textContent = naam + ': ';
+
+    regel.appendChild(label);
+    regel.appendChild(document.createTextNode(waarde));
+  }
+
+  function vulInfoScherm() {
+    if (!info.nummer) return;
+
+    var album = info.album;
+    var artiest = artiestMetVerhaal();
+
+    vind('infoScherm').textContent = '';
+
+    voegInfoToe('infoKop', info.nummer.name || 'Dit nummer');
+    voegFeitToe('Duur', beschrijfDuur(info.nummer.duration));
+    voegFeitToe('Genre', zoekGenres());
+    voegFeitToe('Kwaliteit', beschrijfKwaliteit());
+    voegFeitToe('Hierna', beschrijfVolgende());
+
+    if (album) {
+      voegInfoToe('infoKop', album.name);
+      voegFeitToe('Soort', ALBUMSOORTEN[album.album_type]);
+      voegFeitToe('Jaar', zoekJaar());
+      voegFeitToe('Label', gegevensVan(album).label);
+      voegFeitToe('Nummer op het album', info.nummer.track_number ? String(info.nummer.track_number) : '');
+      if (gegevensVan(album).description) voegInfoToe('infoVerhaal', gegevensVan(album).description);
+    }
+
+    if (artiest) {
+      voegInfoToe('infoKop', artiest.name);
+      voegInfoToe('infoVerhaal', gegevensVan(artiest).description ||
+        'Music Assistant heeft geen verhaal over deze artiest.');
+    }
+  }
+
+  function isInfoSchermOpen() {
+    return !vind('infoScherm').classList.contains('verborgen');
+  }
+
+  function werkInfoBij() {
+    toonTitelEnAlbum();
+    toonSpeeltijd();
+    toonInfoRegel();
+    if (isInfoSchermOpen()) vulInfoScherm();
+  }
+
+  function openInfoScherm() {
+    if (!INFO_TONEN) return;
+
+    vulInfoScherm();
+    toon('infoScherm', true);
+    vind('infoScherm').scrollTop = 0;
+  }
+
+  function sluitInfoScherm() {
+    toon('infoScherm', false);
+  }
+
+  // ==================== ARTIESTENINFO ONDERAAN ====================
+
+  var strookTimer = null;
+
+  // Begint bij elk nummer opnieuw. Zo zie je eerst altijd de hoes en de titel.
+  function planArtiestinfo() {
+    clearTimeout(strookTimer);
+    vind('pagina').classList.remove('metArtiestinfo');
+
+    if (INFO_TONEN && ARTIESTINFO_NA > 0) {
+      strookTimer = setTimeout(toonArtiestinfo, ARTIESTINFO_NA * 1000);
+    }
+  }
+
+  function toonArtiestinfo() {
+    var artiest = artiestMetVerhaal();
+    var verhaal = gegevensVan(artiest).description;
+
+    // Zonder verhaal heeft de strook geen zin, dus dan blijft de hoes staan
+    if (!verhaal) {
+      planArtiestinfo();
+      return;
+    }
+
+    vind('strookNaam').textContent = artiest.name;
+    vind('strookGenre').textContent = (gegevensVan(artiest).genres || []).slice().sort().slice(0, 3).join(', ');
+
+    // Het logo is al geladen voor het vak rechtsonder, dus dat gebruiken we opnieuw
+    // Bij het verhaal van een gast hoort het logo van de hoofdartiest niet.
+    var heeftLogo = artiest === info.artiest && !vind('logo').classList.contains('verborgen');
+    if (heeftLogo) vind('strookLogo').src = vind('logo').src;
+    toon('strookLogo', heeftLogo);
+
+    maakNaamPassend();
+    vulVerhaal(verhaal);
+
+    vind('pagina').classList.add('metArtiestinfo');
+    strookTimer = setTimeout(planArtiestinfo, ARTIESTINFO_DUUR * 1000);
+  }
+
+  // Een lange artiestnaam krijgt kleinere letters, zodat hij er helemaal staat
+  function maakNaamPassend() {
+    var naam = vind('strookNaam');
+    naam.style.fontSize = '';
+    var maat = parseFloat(getComputedStyle(naam).fontSize);
+
+    for (var stap = 0; stap < 6 && naam.scrollHeight > naam.clientHeight + 3; stap++) {
+      maat *= 0.88;
+      naam.style.fontSize = maat + 'px';
+    }
+  }
+
+  // Alleen hele zinnen tonen. Een tekst die halverwege stopt leest vervelend.
+  // Het volledige verhaal staat in het infoscherm.
+  function vulVerhaal(verhaal) {
+    var vak = vind('strookVerhaal');
+    var tekst = verhaal.replace(/\s+/g, ' ').trim();
+
+    function past(stuk) {
+      vak.textContent = stuk;
+      return vak.scrollHeight <= vak.clientHeight + 1;
+    }
+
+    if (past(tekst)) return;
+
+    // Een zin eindigt op een punt, met daarna een spatie en een hoofdletter.
+    // Er moeten drie letters of twee cijfers voor staan, anders is het vaak een afkorting.
+    var zinseinde = /(?:[^\s.]{3}|\d{2})[.!?]["')]?(?= ["'(]?[A-ZÀ-Þ0-9])/g;
+    var passend = '';
+    var gevonden;
+
+    while ((gevonden = zinseinde.exec(tekst))) {
+      var stuk = tekst.slice(0, gevonden.index + gevonden[0].length);
+      if (!past(stuk)) break;
+      passend = stuk;
+    }
+
+    if (passend) {
+      vak.textContent = passend;
+      return;
+    }
+
+    // De eerste zin is al te lang. Dan per woord inkorten.
+    var woorden = tekst.split(' ');
+    while (woorden.length > 1 && !past(woorden.join(' ') + '...')) woorden.pop();
+  }
+
+
+  // ==================== GEGEVENS VAN ALBUM EN ARTIEST ====================
+
+  function vraagItemOp(soort, bron, alsKlaar, alsFout) {
+    vraag('music/item', {
+      media_type: soort,
+      item_id: bron.item_id,
+      provider_instance_id_or_domain: bron.provider
+    }, alsKlaar, alsFout);
+  }
+
+  // Bij "Des'Ray And D-Rock, 2 Brothers On The 4th Floor" staat de gast vooraan.
+  // De hoofdartiest is dan de artiest van het album. Die heeft ook de map met jouw logo.
+  // Op een verzamelalbum staat de albumartiest niet bij het nummer. Dan nemen we de eerste.
+  function kiesHoofdartiest(artiesten, album) {
+    var albumartiesten = (album && album.artists) || [];
+
+    for (var i = 0; i < albumartiesten.length; i++) {
+      for (var j = 0; j < artiesten.length; j++) {
+        if (artiesten[j].name.toLowerCase() === albumartiesten[i].name.toLowerCase()) return artiesten[j];
+      }
+    }
+
+    return artiesten[0] || null;
+  }
+
+  // Vraagt eerst het album op, want daarin staat wie de hoofdartiest is.
+  // Pas daarna komt de artiest in beeld. Zo zie je nooit even het verkeerde logo.
+  function zoekInfo(item, nummer, kenmerk) {
+    var artiesten = nummer.artists || [];
+    info = { nummer: nummer, item: item, album: null, artiest: null, gast: null };
+    werkInfoBij();
+
+    function verder(album) {
+      if (getoondNummer !== kenmerk) return;
+
+      info.album = album;
+      var hoofdartiest = kiesHoofdartiest(artiesten, album || nummer.album);
+
+      toonHoofdartiest(hoofdartiest, nummer.album, kenmerk);
+      werkInfoBij();
+      zoekArtiestinfo(hoofdartiest, artiesten, kenmerk);
+    }
+
+    if (nummer.album && nummer.album.item_id) {
+      vraagItemOp('album', nummer.album, verder, function () { verder(null); });
+    } else {
+      verder(null);
+    }
+  }
+
+  function zoekArtiestinfo(hoofdartiest, artiesten, kenmerk) {
+    if (!hoofdartiest || !hoofdartiest.item_id) return;
+
+    var gasten = artiesten.filter(function (artiest) {
+      return artiest !== hoofdartiest && artiest.item_id;
+    });
+
+    // Alleen nodig als er over de hoofdartiest geen verhaal is
+    function zoekGastMetVerhaal() {
+      var gast = gasten.shift();
+      if (!gast) return;
+
+      vraagItemOp('artist', gast, function (volledig) {
+        if (getoondNummer !== kenmerk) return;
+
+        if (gegevensVan(volledig).description) {
+          info.gast = volledig;
+          werkInfoBij();
+        } else {
+          zoekGastMetVerhaal();
+        }
+      }, zoekGastMetVerhaal);
+    }
+
+    vraagItemOp('artist', hoofdartiest, function (volledig) {
+      if (getoondNummer !== kenmerk) return;
+
+      info.artiest = volledig;
+      werkInfoBij();
+      zoekFotos(volledig);
+      zoekArtiestfoto(volledig, kenmerk);
+
+      if (!gegevensVan(volledig).description) zoekGastMetVerhaal();
+    });
+  }
+
+  // De hoofdartiest, of een gast als alleen daarover een verhaal bekend is
+  function artiestMetVerhaal() {
+    return info.gast || info.artiest;
+  }
+
+
+  // ==================== SONGTEKST ====================
+
+  // De regels van dit nummer: [{ tijd: 12.3, tekst: '...' }, ...]
+  var songtekst = [];
+  var getoondeRegel = null;
+
+  // De klok van de tablet kan anders lopen dan die van Music Assistant.
+  // Dit verschil rekenen we mee, anders loopt de tekst voor of achter.
+  var klokverschil = 0;
+  var snelsteAntwoord = Infinity;
+
+  function serverTijd() {
+    return Date.now() / 1000 + klokverschil;
+  }
+
+  // Een paar keer meten. Het snelste antwoord geeft de nauwkeurigste tijd.
+  function meetKlokverschil(aantalKeer) {
+    var verstuurd = Date.now() / 1000;
+
+    vraag('time', {}, function (tijdVanServer) {
+      var ontvangen = Date.now() / 1000;
+      var duur = ontvangen - verstuurd;
+
+      if (duur < snelsteAntwoord) {
+        snelsteAntwoord = duur;
+        klokverschil = tijdVanServer - (verstuurd + ontvangen) / 2;
+      }
+
+      if (aantalKeer > 1) meetKlokverschil(aantalKeer - 1);
+    });
+  }
+
+  // Music Assistant stuurt de speeltijd niet steeds opnieuw.
+  // Daarom rekenen we zelf door vanaf de laatste bekende stand.
+  function speeltijd(wachtrij) {
+    var stand = wachtrij.elapsed_time || 0;
+
+    if (wachtrij.state === 'playing') {
+      var sindsdien = serverTijd() - (wachtrij.elapsed_time_last_updated || serverTijd());
+      stand += Math.max(0, sindsdien) * (wachtrij.playback_speed || 1);
+    }
+
+    return stand + SONGTEKST_VERSCHUIVING;
+  }
+
+  // Maakt van "[01:23.45]Tekst" een tijd in seconden met de tekst erbij
+  function leesRegels(tekstMetTijden) {
+    var regels = [];
+
+    String(tekstMetTijden || '').split('\n').forEach(function (regel) {
+      var gevonden = /^\s*\[(\d+):(\d+(?:[.:]\d+)?)\](.*)$/.exec(regel);
+      if (!gevonden) return;
+
+      regels.push({
+        tijd: Number(gevonden[1]) * 60 + Number(gevonden[2].replace(':', '.')),
+        tekst: gevonden[3].trim()
+      });
+    });
+
+    return regels;
+  }
+
+  function wisSongtekst() {
+    songtekst = [];
+    getoondeRegel = null;
+
+    toon('songtekstVak', false);
+    vind('pagina').classList.remove('metTekst');
+  }
+
+  function zoekSongtekst(nummer, kenmerk) {
+    wisSongtekst();
+    if (!SONGTEKST_TONEN) return;
+
+    // Radio en podcasts hebben geen songtekst
+    if (nummer.media_type !== 'track') {
+      toonTekstbron('geen');
+      return;
+    }
+
+    toonTekstbron('zoeken');
+
+    vraag('metadata/get_track_lyrics', { track: nummer }, function (antwoord) {
+      // Het zoeken kan even duren. Speelt er al iets anders, dan niets meer doen.
+      if (getoondNummer !== kenmerk) return;
+
+      var gewoneTekst = antwoord && antwoord[0];
+      songtekst = leesRegels(antwoord && antwoord[1]);
+
+      // Zonder tijden kan de tekst niet meelopen, dus dan tonen we hem niet
+      if (!songtekst.length) {
+        toonTekstbron(gewoneTekst ? 'zonder tijden' : 'geen');
+        return;
+      }
+
+      toonTekstbron('ja');
+      vind('pagina').classList.add('metTekst');
+      toon('songtekstVak', true);
+      werkSongtekstBij();
+
+    }, function (fout) {
+      if (getoondNummer !== kenmerk) return;
+
+      toonTekstbron('fout');
+      vulTestAan('MISLUKT, songtekst: ' + fout);
+    });
+  }
+
+  var KLEUREN = ['#ffe135', '#ff7f45', '#ff4b4b', '#4be03a', '#ff3399', '#58a6ff'];
+  var BEWEGINGEN = ['draaiIn', 'valIn', 'schuifIn', 'groeiIn'];
+
+  function werkSongtekstBij() {
+    if (!songtekst.length) return;
+
+    var wachtrij = kiesWachtrij();
+    if (!wachtrij) return;
+
+    var tijd = speeltijd(wachtrij);
+    var nu = -1;
+
+    while (nu + 1 < songtekst.length && songtekst[nu + 1].tijd <= tijd) nu++;
+
+    // Alleen tekenen als er echt een andere regel is. Dat spaart de tablet.
+    if (nu === getoondeRegel) return;
+    getoondeRegel = nu;
+
+    // Bij een stuk zonder zang is de regel leeg, en dan zie je alleen de foto
+    toonRegel(nu >= 0 ? songtekst[nu].tekst : '', Math.max(nu, 0));
+  }
+
+  // Het regelnummer bepaalt de kleur, het lettertype en de beweging.
+  // Zo ziet dezelfde regel er na terugspoelen weer hetzelfde uit.
+  function toonRegel(tekst, regelnummer) {
+    var woorden = tekst.split(/\s+/).filter(Boolean);
+    var beweging = BEWEGINGEN[regelnummer % BEWEGINGEN.length];
+    var groot = vind('regelGroot');
+
+    groot.className = regelnummer % 2 ? 'smal' : '';
+    groot.style.fontSize = '';
+    groot.textContent = '';
+
+    // De eerste drie woorden groot, elk met een eigen kleur
+    woorden.slice(0, 3).forEach(function (woord, plek) {
+      var vak = document.createElement('span');
+      vak.textContent = woord;
+      vak.style.color = KLEUREN[(regelnummer * 2 + plek) % KLEUREN.length];
+
+      if (WOORDEN_BEWEGEN) {
+        vak.style.animation = beweging + ' 0.5s ease-out ' + (plek * 0.1) + 's backwards';
+      }
+
+      groot.appendChild(vak);
+
+      // Een spatie ertussen, anders kan de regel niet afbreken
+      groot.appendChild(document.createTextNode(' '));
+    });
+
+    // Een nieuw element, want alleen dan speelt de beweging opnieuw af
+    var klein = vind('regelKlein').cloneNode(false);
+    klein.textContent = woorden.slice(3).join(' ');
+    klein.style.animation = WOORDEN_BEWEGEN ? 'groeiIn 0.4s ease-out 0.4s backwards' : '';
+    vind('songtekstVak').replaceChild(klein, vind('regelKlein'));
+
+    maakPassend(groot, klein);
+  }
+
+  // Lange woorden of regels passen soms niet. Dan maken we de letters stap voor stap kleiner.
+  function maakPassend(groot, klein) {
+    var vak = vind('songtekstVak');
+    var maat = parseFloat(getComputedStyle(groot).fontSize);
+
+    function past() {
+      var breedste = 0;
+
+      Array.prototype.forEach.call(groot.children, function (woord) {
+        // Een beetje extra, voor de ruimte links en rechts van het woord
+        breedste = Math.max(breedste, woord.offsetWidth * 1.08);
+      });
+
+      return breedste <= vak.clientWidth &&
+        groot.offsetHeight + klein.offsetHeight <= vak.clientHeight * 0.97;
+    }
+
+    for (var stap = 0; stap < 14 && !past(); stap++) {
+      maat *= 0.87;
+      groot.style.fontSize = maat + 'px';
+    }
+  }
+
+
+  // ==================== NUMMER TONEN ====================
+
+  function kiesWachtrij() {
+    var alle = Object.keys(wachtrijen).map(function (id) {
+      return wachtrijen[id];
+    });
+
+    if (VASTE_SPELER) {
+      alle = alle.filter(function (rij) {
+        return rij.display_name === VASTE_SPELER;
+      });
+    }
+
+    var metNummer = alle.filter(function (rij) {
+      return rij.current_item && (rij.state === 'playing' || rij.state === 'paused');
+    });
+
+    // Spelend gaat voor pauze. Daarna telt welke het laatst is bijgewerkt.
+    metNummer.sort(function (a, b) {
+      if (a.state !== b.state) return a.state === 'playing' ? -1 : 1;
+      return (b.elapsed_time_last_updated || 0) - (a.elapsed_time_last_updated || 0);
+    });
+
+    return metNummer[0] || null;
+  }
+
+  // Alles wat bij de artiest hoort: logo, foto's en de reserve voor de hoes
+  function toonHoofdartiest(artiest, album, kenmerk) {
+    zoekHoes(huidigeHoes, album, artiest, kenmerk);
+
+    // Bij een volgend nummer van dezelfde artiest blijft het logo gewoon staan
+    var sleutel = artiestSleutel(artiest);
+    if (sleutel === getoondeArtiest) return;
+
+    getoondeArtiest = sleutel;
+    vind('artiestGroot').textContent = artiest ? artiest.name : '';
+    wisFotos();
+    toon('artiestfoto', false);
+    zoekLogo(artiest);
+  }
+
+  function werkPaginaBij() {
+    var wachtrij = kiesWachtrij();
+
+    if (!wachtrij) {
+      toonMelding('Er speelt nu geen muziek.');
+      return;
+    }
+
+    // Bij pauze staat de cd stil, net als een echte speler
+    var magDraaien = CD_DRAAIT && wachtrij.state === 'playing';
+    vind('cd').classList.toggle('draait', magDraaien);
+    vind('plaat').classList.toggle('draait', magDraaien);
+
+    var item = wachtrij.current_item;
+    var nummer = item.media_item || {};
+    var artiesten = nummer.artists || [];
+    var hoes = item.image || nummer.image || null;
+
+    // Music Assistant stuurt vaak updates voor hetzelfde nummer.
+    // Alleen bij echt iets nieuws tekenen voorkomt knipperen.
+    var kenmerk = [
+      wachtrij.queue_id,
+      item.queue_item_id,
+      item.name,
+      hoes ? hoes.proxy_id : ''
+    ].join('|');
+
+    if (kenmerk === getoondNummer) {
+      // De kwaliteit en het volgende nummer worden soms pas later bekend
+      info.item = item;
+      werkInfoBij();
+      return;
+    }
+
+    getoondNummer = kenmerk;
+    planArtiestinfo();
+    huidigeHoes = hoes;
+
+    var artiestNamen = artiesten.map(function (artiest) {
+      return artiest.name;
+    }).join(', ');
+
+    vind('artiest').textContent = artiestNamen;
+
+    zoekSongtekst(nummer, kenmerk);
+    zoekInfo(item, nummer, kenmerk);
+
+    toon('melding', false);
+    toon('pagina', true);
+
+    // Bij een volgend nummer van hetzelfde album blijft de cd gewoon draaien
+    var albumSleutel = nummer.album ? nummer.album.provider + '/' + nummer.album.item_id : 'geen';
+
+    if (albumSleutel !== getoondAlbum) {
+      getoondAlbum = albumSleutel;
+      zoekCd(nummer.album, albumSleutel);
+    }
+  }
+
+
+  // ==================== PRATEN MET MUSIC ASSISTANT ====================
+
+  function vraag(opdracht, gegevens, alsKlaar, alsFout) {
+    var berichtnummer = String(volgendBerichtnummer++);
+
+    openVragen[berichtnummer] = {
+      alsKlaar: alsKlaar,
+      alsFout: alsFout,
+      delen: []
+    };
+
+    verbinding.send(JSON.stringify({
+      message_id: berichtnummer,
+      command: opdracht,
+      args: gegevens
+    }));
+  }
+
+  function verwerkAntwoord(bericht) {
+    var openVraag = openVragen[bericht.message_id];
+    if (!openVraag) return;
+
+    // Lange lijsten komen in delen binnen. Die verzamelen we eerst.
+    if (bericht.partial) {
+      openVraag.delen = openVraag.delen.concat(bericht.result);
+      return;
+    }
+
+    delete openVragen[bericht.message_id];
+
+    if (bericht.error_code !== undefined) {
+      if (openVraag.alsFout) openVraag.alsFout(bericht.details || 'code ' + bericht.error_code);
+      return;
+    }
+
+    var resultaat = openVraag.delen.length
+      ? openVraag.delen.concat(bericht.result || [])
+      : bericht.result;
+
+    openVraag.alsKlaar(resultaat);
+  }
+
+  function verwerkGebeurtenis(bericht) {
+    var isWachtrij = bericht.event === 'queue_updated' || bericht.event === 'queue_added';
+
+    if (isWachtrij && bericht.data && bericht.data.queue_id) {
+      wachtrijen[bericht.data.queue_id] = bericht.data;
+      werkPaginaBij();
+    }
+
+    // Na doorspoelen stuurt Music Assistant alleen de nieuwe speeltijd
+    if (bericht.event === 'queue_time_updated' && wachtrijen[bericht.object_id]) {
+      wachtrijen[bericht.object_id].elapsed_time = bericht.data;
+      wachtrijen[bericht.object_id].elapsed_time_last_updated = serverTijd();
+    }
+
+    // Is de artiest zojuist bijgewerkt in Music Assistant? Dan meteen opnieuw kijken.
+    // Zo verschijnt een nieuw logo vanzelf na "Metadata bijwerken".
+    var isArtiestBijgewerkt = bericht.event === 'media_item_updated' &&
+      bericht.data && bericht.data.media_type === 'artist';
+
+    if (isArtiestBijgewerkt && huidigeArtiest && bericht.data.name === huidigeArtiest.name) {
+      delete bekendeLogos[artiestSleutel(huidigeArtiest)];
+      clearTimeout(herhaalTimer);
+      vraagLogoOp(huidigeArtiest, 0);
+
+      // De foto's kunnen nu ook wel gevonden zijn
+      zoekInfo(info.item, info.nummer, getoondNummer);
+    }
+
+    // Hetzelfde voor cd-art, als het album is bijgewerkt
+    var isAlbumBijgewerkt = bericht.event === 'media_item_updated' &&
+      bericht.data && bericht.data.media_type === 'album';
+
+    if (isAlbumBijgewerkt && huidigAlbum && bericht.data.name === huidigAlbum.name) {
+      zoekCd(huidigAlbum, getoondAlbum);
+
+      // Ook de hoes opnieuw proberen, want die kan nu wel gevonden zijn
+      zoekHoes(huidigeHoes, huidigAlbum, huidigeArtiest, getoondNummer);
+    }
+
+    // Een verwijderde speler mag niet als "spelend" blijven staan
+    if (bericht.event === 'player_removed' && wachtrijen[bericht.object_id]) {
+      delete wachtrijen[bericht.object_id];
+      werkPaginaBij();
+    }
+  }
+
+  function haalWachtrijenOp() {
+    vraag('player_queues/all', {}, function (lijst) {
+      wachtrijen = {};
+
+      (lijst || []).forEach(function (rij) {
+        wachtrijen[rij.queue_id] = rij;
+      });
+
+      werkPaginaBij();
+    }, function () {
+      toonMelding('Deze sleutel mag de spelers van Music Assistant niet bekijken.');
+    });
+  }
+
+  function maakVerbinding() {
+    var sleutelGeweigerd = false;
+
+    openVragen = {};
+    verbinding = new WebSocket('ws://' + MUSIC_ASSISTANT_ADRES + '/ws');
+
+    verbinding.onopen = function () {
+      vraag('auth', { token: TOEGANGSSLEUTEL }, function () {
+        wachttijdNaFout = 2000;
+        snelsteAntwoord = Infinity;
+        meetKlokverschil(5);
+        haalWachtrijenOp();
+      }, function () {
+        sleutelGeweigerd = true;
+        toonMelding('Music Assistant weigert de sleutel. Maak een nieuwe en vul die in.');
+        verbinding.close();
+      });
+    };
+
+    verbinding.onmessage = function (gebeurtenis) {
+      var bericht = JSON.parse(gebeurtenis.data);
+
+      if (bericht.event) {
+        verwerkGebeurtenis(bericht);
+      } else if (bericht.message_id) {
+        verwerkAntwoord(bericht);
+      }
+    };
+
+    verbinding.onclose = function () {
+      // Een foute sleutel wordt niet vanzelf goed, dus dan niet blijven proberen
+      if (sleutelGeweigerd) return;
+
+      toonMelding('Geen verbinding met Music Assistant. Ik probeer het zo opnieuw.');
+
+      // Steeds iets langer wachten, zodat de tablet niet blijft hameren op het netwerk
+      setTimeout(maakVerbinding, wachttijdNaFout);
+      wachttijdNaFout = Math.min(wachttijdNaFout * 2, 60000);
+    };
+  }
+
+
+  // ==================== STARTEN ====================
+
+  // Tikken op het bronregeltje opent of sluit het testvak met alle details
+  vind('bronregel').addEventListener('click', function () {
+    vind('testvak').classList.toggle('verborgen');
+  });
+
+  // Tik op de hoes of de titel voor alle info, en tik nog eens om te sluiten
+  vind('hoesVak').addEventListener('click', openInfoScherm);
+  vind('tekstVak').addEventListener('click', openInfoScherm);
+  vind('artiestStrook').addEventListener('click', openInfoScherm);
+  vind('infoScherm').addEventListener('click', sluitInfoScherm);
+
+  vind('herstelKnop').addEventListener('click', voerHerstelUit);
+
+  if (TOEGANGSSLEUTEL === 'PLAK_HIER_JE_SLEUTEL') {
+    toonMelding('Vul eerst de toegangssleutel van Music Assistant in.');
+  } else {
+    maakVerbinding();
+
+    // Vier keer per seconde kijken is genoeg om de tekst gelijk te laten lopen
+    if (SONGTEKST_TONEN) setInterval(werkSongtekstBij, 250);
+
+    setInterval(toonSpeeltijd, 1000);
+
+    // De cd komt om de 10 seconden achter de hoes vandaan, of gaat weer terug
+    setInterval(function () {
+      vind('pagina').classList.toggle('cdEruit');
+    }, 10000);
+  }
+})();
+</script>
+
+
+<!-- De lettertypen, in het bestand zelf. Hier hoef je niets aan te passen.
+     Fredoka, Quicksand en Bebas Neue vallen onder de SIL Open Font License. -->
+<style>
+  @font-face {
+    font-family: 'Fredoka';
+    src: url(data:font/woff2;base64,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) format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Quicksand';
+    src: url(data:font/woff2;base64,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) format('woff2');
+  }
+
+  @font-face {
+    font-family: 'Bebas Neue';
+    src: url(data:font/woff2;base64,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) format('woff2');
+  }
+</style>

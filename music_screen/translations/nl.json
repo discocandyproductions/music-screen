@@ -1,0 +1,33 @@
+{
+  "manifest": {
+    "name": "Muziekscherm",
+    "description": "Toont schermvullend wat er speelt op een tv, tablet of andere browser in je thuisnetwerk: artiestfoto's en logo, de hoes met een draaiende cd, en songtekst die meeloopt met de muziek. Op het scherm zelf hoef je niet in te loggen."
+  },
+  "config_entries": {
+    "address": {
+      "label": "Open dit adres op je tablet of tv: {0}"
+    },
+    "player": {
+      "label": "Speler om te tonen",
+      "description": "Welke speler de pagina volgt. Een tv die je kiest bij het tv-icoon volgt altijd de speler die je op dat moment bekeek.",
+      "options": {
+        "__auto__": "Automatisch (wat er speelt)"
+      }
+    },
+    "show_lyrics": {
+      "label": "Songtekst tonen"
+    },
+    "moving_words": {
+      "label": "Songtekst laten bewegen",
+      "description": "Zet dit uit als een trage tablet het niet bijhoudt."
+    },
+    "spinning_cd": {
+      "label": "Cd laten draaien",
+      "description": "Zet dit uit als een trage tablet het niet bijhoudt."
+    },
+    "photo_seconds": {
+      "label": "Seconden per artiestfoto",
+      "description": "Bij 0 blijft dezelfde foto staan."
+    }
+  }
+}
