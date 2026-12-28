@@ -2114,10 +2114,36 @@
     });
   }
 
+  // Valt de wifi even weg, dan merkt een browser dat niet altijd: de verbinding lijkt nog open,
+  // maar er komt niets meer binnen. Het scherm blijft dan op een oud nummer staan. Daarom vragen
+  // we steeds iets kleins, en beginnen we opnieuw als er te lang geen antwoord komt.
+  var CONTROLEER_ELKE = 10000;
+  var TE_LANG_STIL = 25000;
+  var laatsteBericht = 0;
+
+  function bewaakVerbinding() {
+    if (!verbinding || verbinding.readyState > WebSocket.OPEN) return;
+
+    if (Date.now() - laatsteBericht > TE_LANG_STIL) {
+      // Niet wachten tot de oude verbinding netjes sluit, want dat kan minuten duren
+      var oudeVerbinding = verbinding;
+      var meldVerlies = oudeVerbinding.onclose;
+      oudeVerbinding.onopen = null;
+      oudeVerbinding.onmessage = null;
+      oudeVerbinding.onclose = null;
+      oudeVerbinding.close();
+      meldVerlies();
+      return;
+    }
+
+    if (verbinding.readyState === WebSocket.OPEN) vraag('time', {}, function () {});
+  }
+
   function maakVerbinding() {
     var sleutelGeweigerd = false;
 
     openVragen = {};
+    laatsteBericht = Date.now();
     verbinding = new WebSocket(window.location.origin.replace(/^http/, 'ws') + '/screen/ws' + window.location.search);
 
     verbinding.onopen = function () {
@@ -2135,6 +2161,7 @@
 
     verbinding.onmessage = function (gebeurtenis) {
       var bericht = JSON.parse(gebeurtenis.data);
+      laatsteBericht = Date.now();
 
       if (bericht.event) {
         verwerkGebeurtenis(bericht);
@@ -2180,6 +2207,7 @@
     if (SONGTEKST_TONEN) setInterval(werkSongtekstBij, 250);
 
     setInterval(toonSpeeltijd, 1000);
+    setInterval(bewaakVerbinding, CONTROLEER_ELKE);
 
     // De cd komt om de 10 seconden achter de hoes vandaan, of gaat weer terug
     setInterval(function () {
