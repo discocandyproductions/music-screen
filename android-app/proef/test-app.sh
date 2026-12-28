@@ -21,6 +21,9 @@ zet_adres() {
 }
 
 start_app() {
+  # Eerst wakker maken en ontgrendelen. De app houdt een scherm aan, maar zet het niet aan.
+  adb shell input keyevent KEYCODE_WAKEUP
+  adb shell wm dismiss-keyguard
   adb shell am start -W -n "$APP/.SchermActivity" > /dev/null
 }
 
@@ -46,6 +49,7 @@ foto 1-niets-gevonden
 # 3. Muziek in beeld
 zet_adres "http://10.0.2.2:$POORT"
 start_app
+echo "bij start:  $(scherm)" | tee "$RESULTAAT/scherm.txt"
 sleep 20
 foto 2-muziek
 adb shell dumpsys package com.google.android.webview com.android.webview \
@@ -54,7 +58,7 @@ adb shell dumpsys package com.google.android.webview com.android.webview \
 # 4. Blijft het scherm aan? De tijd is 15 seconden, dus na 45 seconden weten we het zeker.
 sleep 45
 foto 3-na-45-seconden
-echo "app open:   $(scherm)" | tee "$RESULTAAT/scherm.txt"
+echo "app open:   $(scherm)" | tee -a "$RESULTAAT/scherm.txt"
 
 # 5. Het terugmenu
 adb shell input keyevent KEYCODE_BACK
