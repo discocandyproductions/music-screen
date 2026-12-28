@@ -9,6 +9,13 @@ APP=io.github.discocandyproductions.muziekscherm
 RESULTAAT="resultaat/$NAAM"
 mkdir -p "$RESULTAAT"
 
+# Altijd de foutmeldingen bewaren, juist als er iets misgaat
+bewaar_fouten() {
+  adb logcat -d -b crash > "$RESULTAAT/crash.txt" || true
+  head -60 "$RESULTAAT/crash.txt"
+}
+trap bewaar_fouten EXIT
+
 foto() {
   adb exec-out screencap -p > "$RESULTAAT/$1.png"
 }
@@ -83,3 +90,9 @@ sleep 6
 foto 6-geen-plugin
 
 grep -q 'app open:   mWakefulness=Awake' "$RESULTAAT/scherm.txt"
+
+# Een app die crasht en vanzelf herstart kan er op de beelden goed uitzien
+if adb logcat -d -b crash | grep -q "Process: $APP"; then
+  echo "De app is gecrasht"
+  exit 1
+fi
