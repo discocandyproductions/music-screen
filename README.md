@@ -1,93 +1,57 @@
-# Muziekscherm voor Music Assistant
+# Music Screen for Music Assistant
 
-Toont op je tv of tablet wat er speelt: artiestfoto's, het logo, de hoes met een draaiende cd
-en de songtekst die meeloopt. Muziek kies je gewoon op je telefoon of tablet.
+[Nederlands](README.nl.md)
 
-**Dit is een eerste proefversie.** Hij is getest met een nagebootste tv, nog niet op een echte.
+A full screen now playing view for your TV or tablet: artist photos and logo, the cover with a
+spinning CD, and lyrics that follow the music. You pick the music on your phone or tablet, as usual.
 
-## Wat je nodig hebt
+![Music Screen with made-up test music](docs/screen.png)
 
-- Music Assistant 2.12 of nieuwer
-- Een tv met Google Cast, of een tablet met een browser
+**This is an early test version.** The plugin and the app work on a real Android tablet. The TV part
+has only been tested with a simulated TV. The texts on the screen are in Dutch for now.
 
-## Proberen in de ontwikkelversie
+## What you need
 
-De plugin staat nog niet in de catalogus van Music Assistant. Daarom werkt hij nu alleen in de
-aparte app **Music Assistant DEV SERVER** voor Home Assistant.
+- Music Assistant 2.12 or newer
+- A tablet or TV with Android 6 or newer, a TV with Google Cast, or any device with a browser
 
-Zet daar bij de configuratie van de app:
+## Trying it
+
+The plugin is not in the community catalog yet. For now it runs in the **Music Assistant DEV
+SERVER** app for Home Assistant. Set this in the configuration of that app:
 
 ```yaml
 provider_repo: discocandyproductions/music-screen
 ```
 
-Die app gebruikt dezelfde poorten als de gewone Music Assistant. Stop de gewone dus eerst.
+That app uses the same ports as the regular Music Assistant, so stop the regular one first.
+Then add the plugin **Music Screen** in the settings.
 
-## Gebruiken
+## Showing the screen
 
-### Op de tv
+- **Browser:** open the address shown in the settings of the plugin. It ends in `/screen`.
+- **Google Cast TV:** open the full screen player in Music Assistant, tap the TV icon and pick your
+  TV. The name ends in **(Music Screen)**.
+- **Android app, for tablet and TV:** finds Music Assistant by itself, keeps the screen on and shows
+  the same page. The source is in `android-app`.
 
-1. Open in Music Assistant de speler op volledig scherm.
-2. Tik op het tv-icoon.
-3. Kies je tv. De naam eindigt op **(Music Screen)**.
+The screen follows the player that is playing. You can pick a fixed player in the settings.
 
-Stoppen doe je in hetzelfde menu. Start je een andere app op de tv, dan stopt het vanzelf.
+## Good to know
 
-### Met de app, op tablet en tv
+- Anyone on your home network can open the page and see what is playing. No login is needed.
+- The page is read-only: nobody can control or change anything with it.
+- Requests from outside your network are refused.
+- Casting goes through DashCast, a public Cast app of a third party. It is told the local address of
+  the page.
 
-De app **Muziekscherm** is er voor Android 6 en nieuwer, ook voor Android TV. Hij doet drie dingen
-die een browser niet kan:
+## Development
 
-- Hij houdt het scherm aan.
-- Hij zoekt Music Assistant zelf op in je netwerk.
-- Hij probeert het vanzelf opnieuw als Music Assistant even weg is.
+The page is built from two files in `bron`. Run `python scripts/bouw_pagina.py` after a change and
+never edit `music_screen/pagina.html` by hand. Comments in the code are in Dutch.
 
-De app toont de pagina van de plugin. Die moet dus wel geïnstalleerd zijn.
+Large parts of the code were written with the help of Claude, an AI model.
 
-Met de terugknop open je een klein menu. Daar kun je opnieuw zoeken, zelf een adres invullen of de
-app sluiten.
+## Licence
 
-### In een browser
-
-1. Open de instellingen van de plugin en zoek het adres op. Het eindigt op `/screen`.
-2. Open dat adres in de browser.
-3. Tik twee keer op het scherm voor schermvullend.
-
-Niet elke browser houdt het scherm aan. Gebruik dan liever de app.
-
-### Een vaste speler
-
-Het scherm volgt vanzelf de speler die muziek afspeelt. Wil je er altijd dezelfde zien? Kies die
-dan in de instellingen van de plugin.
-
-## Goed om te weten
-
-- Iedereen op je thuisnetwerk kan de pagina openen en zien wat er speelt.
-- Niemand kan er iets mee bedienen of aanpassen. Je sleutel verlaat de server niet.
-- Verzoeken van buiten je netwerk worden geweigerd.
-- Op de tv loopt de pagina via DashCast, een openbare Cast-app van iemand anders. Die krijgt
-  alleen het lokale adres van de pagina te horen.
-
-## Zelf aanpassen
-
-De pagina wordt gemaakt uit twee bestanden:
-
-- `bron/muziekpagina.html`: de gewone muziekpagina
-- `bron/extra-voor-schermen.html`: de klok en het wakker houden
-
-Voer na een wijziging dit uit. Bewerk `music_screen/pagina.html` nooit zelf, want die wordt
-steeds overschreven.
-
-```bash
-python scripts/bouw_pagina.py
-```
-
-### De app
-
-De code van de app staat in `android-app`. GitHub bouwt en test hem bij elke wijziging, met een echte
-Music Assistant en nagebootste apparaten. Verhoog voor een nieuwe versie altijd `versionCode` en
-`versionName` in `android-app/app/build.gradle`.
-
-## Licentie
-
-Zie [LICENSE](LICENSE).
+See [LICENSE](LICENSE).
