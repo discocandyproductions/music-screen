@@ -48,6 +48,9 @@ PRIVE_VELDEN = {"path", "url", "provider_mappings"}
 # Meer schermen dan dit is in huis niet nodig. Het voorkomt dat een fout apparaat alles vult.
 MAXIMUM_SCHERMEN = 30
 
+# Een pagina stelt er hooguit een paar tegelijk. Meer wijst op een fout of misbruik.
+MAXIMUM_OPEN_VRAGEN = 10
+
 
 def is_thuisnetwerk(verzoek: web.Request) -> bool:
     """
@@ -117,6 +120,9 @@ class Scherm:
 
         # De wachtrij die dit scherm nu volgt, als er een vaste speler is
         self.gevolgde_wachtrij: str | None = None
+
+        # Vragen waar nog aan gewerkt wordt
+        self.open_vragen: set[asyncio.Future[None]] = set()
 
     # ---------- Versturen ----------
 
@@ -244,6 +250,25 @@ class Scherm:
         )
 
     # ---------- Vragen van de pagina ----------
+
+    async def neem_aan(self, vraag: dict[str, Any]) -> None:
+        """
+        Begin aan een vraag, zonder op het antwoord te wachten.
+
+        Een songtekst zoeken op internet kan seconden duren. De hoes en foto's mogen daar niet
+        op hoeven wachten.
+        """
+        if len(self.open_vragen) >= MAXIMUM_OPEN_VRAGEN:
+            await asyncio.wait(self.open_vragen, return_when=asyncio.FIRST_COMPLETED)
+
+        taak = self.mass.create_task(self.beantwoord(vraag))
+        self.open_vragen.add(taak)
+        taak.add_done_callback(self.open_vragen.discard)
+
+    def stop_vragen(self) -> None:
+        """Stop met zoeken voor een scherm dat er niet meer is."""
+        for taak in list(self.open_vragen):
+            taak.cancel()
 
     async def beantwoord(self, bericht: dict[str, Any]) -> None:
         """Beantwoord een vraag van de pagina, in dezelfde vorm als Music Assistant dat doet."""
@@ -387,9 +412,10 @@ class Muziekpagina:
                 except ValueError:
                     continue
                 if isinstance(vraag, dict):
-                    await scherm.beantwoord(vraag)
+                    await scherm.neem_aan(vraag)
         finally:
             self.schermen.discard(scherm)
+            scherm.stop_vragen()
             verzender.cancel()
             with suppress(asyncio.CancelledError, ConnectionError, RuntimeError):
                 await verzender

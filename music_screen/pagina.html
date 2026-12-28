@@ -1158,12 +1158,23 @@
   // ==================== HOES ====================
 
   function zetHoesInBeeld(hoes, adres) {
-    vind('hoes').src = adres;
-    vind('achtergrond').src = maakAfbeeldingsadres(hoes, 80, 'jpeg');
+    // Staat deze hoes er al, dan niet opnieuw laden. Dat zou knipperen.
+    if (vind('hoes').getAttribute('src') !== adres) {
+      vind('hoes').src = adres;
+      vind('achtergrond').src = maakAfbeeldingsadres(hoes, 80, 'jpeg');
+    }
 
     toon('hoes', true);
     toon('achtergrond', true);
     toon('geenHoes', false);
+  }
+
+  // De hoes van het nummer zelf is meteen bekend. Die hoeft niet te wachten op de gegevens
+  // van het album en de artiest. Lukt het niet, dan zoekt "zoekHoes" straks verder.
+  function toonHoesAlvast(hoes, kenmerk) {
+    probeerAfbeeldingen(hoes ? [hoes] : [], function () {
+      return getoondNummer === kenmerk;
+    }, zetHoesInBeeld, function () {});
   }
 
   function zetVervangerInBeeld() {
@@ -1996,8 +2007,9 @@
 
     vind('artiest').textContent = artiestNamen;
 
-    zoekSongtekst(nummer, kenmerk);
+    toonHoesAlvast(hoes, kenmerk);
     zoekInfo(item, nummer, kenmerk);
+    zoekSongtekst(nummer, kenmerk);
 
     toon('melding', false);
     toon('pagina', true);

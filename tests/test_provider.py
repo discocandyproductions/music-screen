@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -135,6 +136,37 @@ async def test_melding_komt_op_het_scherm(mass: MusicAssistant, plugin: PluginPr
             bericht = await verbinding.receive_json()
     assert bericht["event"] == "queue_updated"
     assert bericht["data"]["display_name"] == "Keuken"
+
+
+async def test_trage_vraag_houdt_niets_op(
+    mass: MusicAssistant, plugin: PluginProvider, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Een songtekst die lang op zich laat wachten, houdt de hoes en foto's niet tegen."""
+    scherm_klasse = sys.modules[f"{type(plugin).__module__.rpartition('.')[0]}.pagina"].Scherm
+    echt_antwoord = scherm_klasse._zoek_antwoord  # noqa: SLF001
+    songtekst_gevonden = asyncio.Event()
+
+    async def nep_antwoord(scherm: Any, opdracht: Any, gegevens: dict[str, Any]) -> Any:
+        if opdracht == "metadata/get_track_lyrics":
+            await songtekst_gevonden.wait()
+            return ["tekst", None]
+        return await echt_antwoord(scherm, opdracht, gegevens)
+
+    monkeypatch.setattr(scherm_klasse, "_zoek_antwoord", nep_antwoord)
+
+    async with (
+        aiohttp.ClientSession() as browser,
+        browser.ws_connect(f"{_server(mass)}/screen/ws", origin=_server(mass)) as verbinding,
+        asyncio.timeout(5),
+    ):
+        await verbinding.send_json(
+            {"message_id": "traag", "command": "metadata/get_track_lyrics", "args": {}}
+        )
+        await verbinding.send_json({"message_id": "snel", "command": "time", "args": {}})
+        assert (await verbinding.receive_json())["message_id"] == "snel"
+
+        songtekst_gevonden.set()
+        assert (await verbinding.receive_json())["message_id"] == "traag"
 
 
 def _apparaat(kan: str) -> Any:
