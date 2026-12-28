@@ -88,11 +88,11 @@ jobs:
           path: resultaat
 
   # Zet de app en de beelden van de proef bij elkaar in een concept. Dat is alleen zichtbaar voor
-  # de eigenaar. De app is dan nog niet ondertekend, dus uitgeven gebeurt daarna met de hand.
+  # de eigenaar, en gebeurt alleen als je deze workflow met de hand start. De app is dan nog niet ondertekend, dus uitgeven gebeurt daarna met de hand.
   concept:
     name: Concept klaarzetten
     needs: [bouw, probeer]
-    if: always() && needs.bouw.result == 'success'
+    if: always() && github.event_name == 'workflow_dispatch' && needs.bouw.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
