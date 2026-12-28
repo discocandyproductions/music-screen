@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_naam">Music Screen</string>
+
+    <string name="zoeken_titel">Looking for Music Assistant</string>
+    <string name="zoeken_uitleg">This takes a few seconds.</string>
+
+    <string name="niets_titel">Music Assistant not found yet</string>
+    <string name="niets_uitleg">Is this device on the same network? The app keeps looking. You can also enter the address yourself.</string>
+
+    <string name="verbinden_titel">Connecting</string>
+
+    <string name="onbereikbaar_titel">Music Assistant does not answer</string>
+    <string name="onbereikbaar_uitleg">%1$s\nThe app tries again by itself.</string>
+
+    <string name="plugin_titel">The plugin is missing</string>
+    <string name="plugin_uitleg">Music Assistant was found at %1$s, but the Music Screen plugin is not running there. The app tries again by itself.</string>
+
+    <string name="knop_zoeken">Search again</string>
+    <string name="knop_adres">Enter address</string>
+    <string name="knop_sluiten">Close app</string>
+    <string name="knop_ok">OK</string>
+    <string name="knop_annuleren">Cancel</string>
+
+    <string name="kies_server">Choose your Music Assistant</string>
+    <string name="adres_voorbeeld">192.168.1.10</string>
+    <string name="adres_fout">This is not a valid address</string>
+</resources>

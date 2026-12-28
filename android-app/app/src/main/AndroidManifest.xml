@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Een tv heeft geen aanraakscherm en een tablet geen tv-startscherm. Allebei mag. -->
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+
+    <!--
+        usesCleartextTraffic: Music Assistant heeft in huis een gewoon http-adres, geen https.
+        enableOnBackInvokedCallback: zo werkt de terugknop op alle Android-versies hetzelfde.
+    -->
+    <application
+        android:allowBackup="false"
+        android:banner="@drawable/banner"
+        android:enableOnBackInvokedCallback="false"
+        android:icon="@mipmap/pictogram"
+        android:label="@string/app_naam"
+        android:theme="@style/Muziekscherm"
+        android:usesCleartextTraffic="true">
+
+        <!-- configChanges: bij draaien blijft de pagina staan in plaats van opnieuw te laden -->
+        <activity
+            android:name=".SchermActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask">
+
+            <!-- Het gewone startscherm van een tablet of telefoon -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Het startscherm van Android TV -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/achtergrond">
+
+    <WebView
+        android:id="@+id/pagina"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible" />
+
+    <!-- Uitleg en knoppen, alleen zichtbaar zolang de pagina er niet is -->
+    <LinearLayout
+        android:id="@+id/melding"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp">
+
+        <TextView
+            android:id="@+id/melding_titel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/tekst"
+            android:textSize="28sp" />
+
+        <TextView
+            android:id="@+id/melding_uitleg"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:maxWidth="560dp"
+            android:textColor="@color/tekst_zacht"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/knop_zoeken"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:minWidth="240dp"
+            android:text="@string/knop_zoeken" />
+
+        <Button
+            android:id="@+id/knop_adres"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minWidth="240dp"
+            android:text="@string/knop_adres" />
+    </LinearLayout>
+</FrameLayout>

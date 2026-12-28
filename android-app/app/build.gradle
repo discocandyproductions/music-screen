@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+// De sleutel staat nooit in de code. GitHub geeft hem mee als geheim tijdens het bouwen.
+def sleutelbestand = System.getenv('SLEUTELBESTAND')
+
+android {
+    namespace = 'io.github.discocandyproductions.muziekscherm'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'io.github.discocandyproductions.muziekscherm'
+
+        // Android 6 en nieuwer, zodat ook oudere tablets en tv's meedoen
+        minSdk = 23
+        targetSdk = 36
+
+        // Bij elke nieuwe versie allebei ophogen, anders weigert Android de update
+        versionCode = 1
+        versionName = '0.1.0'
+
+        testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    signingConfigs {
+        uitgave {
+            if (sleutelbestand) {
+                storeFile = file(sleutelbestand)
+                storePassword = System.getenv('SLEUTELWACHTWOORD')
+                keyAlias = 'muziekscherm'
+                keyPassword = System.getenv('SLEUTELWACHTWOORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (sleutelbestand) {
+                signingConfig = signingConfigs.uitgave
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Alleen voor de tests. De app zelf gebruikt geen extra bibliotheken.
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}

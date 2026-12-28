@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Muziekscherm" parent="android:Theme.Material.NoActionBar">
+        <!-- Zelfde donkere kleur als de pagina, zodat het scherm bij starten niet wit flitst -->
+        <item name="android:windowBackground">@color/achtergrond</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+</resources>
