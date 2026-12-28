@@ -113,7 +113,7 @@ async def draai(adresbestand: Path) -> None:
         adresbestand.write_text(mass.webserver.internal_base_url, encoding="utf-8")
 
         while True:
-            await mass.player_queues.play_media(speler.player_id, nummers[0].uri)
+            await mass.player_queues.play_media(speler.player_id, nummers[0])
             await asyncio.sleep(SECONDEN - 10)
 
 
