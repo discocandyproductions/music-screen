@@ -41,8 +41,8 @@ Stoppen doe je in hetzelfde menu. Start je een andere app op de tv, dan stopt he
 
 Wil je een vaste speler laten zien? Kies die dan in de instellingen van de plugin.
 
-Het scherm wakker houden stel je in op de tablet zelf. Een browser mag dat niet regelen op een
-adres dat met `http` begint.
+Het scherm van je tablet blijft aan zolang de pagina open staat. Lukt dat niet, tik dan één keer op
+het scherm. Sommige browsers hebben dat nodig.
 
 ## Goed om te weten
 
