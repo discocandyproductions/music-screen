@@ -16,6 +16,8 @@
     <string name="plugin_titel">De plugin ontbreekt</string>
     <string name="plugin_uitleg">Music Assistant is gevonden op %1$s, maar de plugin Muziekscherm draait daar niet. De app probeert het vanzelf opnieuw.</string>
 
+    <string name="geen_browser">Android System WebView ontbreekt of staat uit op dit apparaat. Installeer het of zet het aan, en open deze app daarna opnieuw.</string>
+
     <string name="knop_zoeken">Opnieuw zoeken</string>
     <string name="knop_adres">Adres invullen</string>
     <string name="knop_sluiten">App sluiten</string>

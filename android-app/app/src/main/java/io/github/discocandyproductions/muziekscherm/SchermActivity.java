@@ -9,7 +9,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -46,6 +48,7 @@ public final class SchermActivity extends Activity {
     private SharedPreferences instellingen;
     private ServerZoeker zoeker;
 
+    /** Null als Android geen browser heeft, of als die net is vastgelopen. */
     private WebView pagina;
     private View melding;
     private TextView meldingTitel;
@@ -63,7 +66,14 @@ public final class SchermActivity extends Activity {
         // Hier draait het om: zolang de app open is, gaat het scherm niet uit
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        setContentView(R.layout.scherm);
+        try {
+            setContentView(R.layout.scherm);
+        } catch (RuntimeException fout) {
+            // De app leent de browser van Android zelf, en die kan ontbreken of uitgeschakeld zijn
+            toonGeenBrowser();
+            return;
+        }
+
         pagina = findViewById(R.id.pagina);
         melding = findViewById(R.id.melding);
         meldingTitel = findViewById(R.id.melding_titel);
@@ -80,6 +90,7 @@ public final class SchermActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        if (pagina == null) return;
         pagina.onResume();
 
         adres = instellingen.getString(BEWAARD_ADRES, null);
@@ -93,19 +104,25 @@ public final class SchermActivity extends Activity {
     @Override
     protected void onStop() {
         // Op de achtergrond hoeft er niets te draaien. Bij terugkomst laadt de pagina opnieuw.
-        wekker.removeCallbacksAndMessages(null);
-        zoeker.stop();
-        sluitVenster();
-        pagina.stopLoading();
-        pagina.loadUrl("about:blank");
-        pagina.onPause();
+        if (pagina != null) {
+            stopAlles();
+            pagina.stopLoading();
+            pagina.loadUrl("about:blank");
+            pagina.onPause();
+        }
         super.onStop();
     }
 
     @Override
     protected void onDestroy() {
-        pagina.destroy();
+        if (pagina != null) pagina.destroy();
         super.onDestroy();
+    }
+
+    private void stopAlles() {
+        wekker.removeCallbacksAndMessages(null);
+        zoeker.stop();
+        sluitVenster();
     }
 
     @Override
@@ -118,6 +135,11 @@ public final class SchermActivity extends Activity {
     /** De terugknop opent een klein menu. Zo sluit je de app nooit per ongeluk. */
     @Override
     public void onBackPressed() {
+        if (pagina == null) {
+            finish();
+            return;
+        }
+
         String[] keuzes = {
                 getString(R.string.knop_zoeken),
                 getString(R.string.knop_adres),
@@ -278,6 +300,10 @@ public final class SchermActivity extends Activity {
         public boolean onRenderProcessGone(WebView scherm, RenderProcessGoneDetail reden) {
             // Een oude tablet kan te weinig geheugen hebben. Begin dan opnieuw in plaats van te
             // stoppen, want bij een scherm aan de muur is er niemand om de app weer te openen.
+            stopAlles();
+            ((ViewGroup) scherm.getParent()).removeView(scherm);
+            scherm.destroy();
+            pagina = null;
             recreate();
             return true;
         }
@@ -302,6 +328,15 @@ public final class SchermActivity extends Activity {
             findViewById(R.id.knop_zoeken).requestFocus();
         }
         pagina.setVisibility(View.INVISIBLE);
+    }
+
+    private void toonGeenBrowser() {
+        TextView uitleg = new TextView(this);
+        uitleg.setText(R.string.geen_browser);
+        uitleg.setTextSize(20);
+        uitleg.setGravity(Gravity.CENTER);
+        uitleg.setPadding(64, 64, 64, 64);
+        setContentView(uitleg);
     }
 
     private void toonVenster(AlertDialog.Builder nieuwVenster) {

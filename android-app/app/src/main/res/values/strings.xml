@@ -16,6 +16,8 @@
     <string name="plugin_titel">The plugin is missing</string>
     <string name="plugin_uitleg">Music Assistant was found at %1$s, but the Music Screen plugin is not running there. The app tries again by itself.</string>
 
+    <string name="geen_browser">Android System WebView is missing or disabled on this device. Install or enable it, then open this app again.</string>
+
     <string name="knop_zoeken">Search again</string>
     <string name="knop_adres">Enter address</string>
     <string name="knop_sluiten">Close app</string>

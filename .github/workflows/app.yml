@@ -43,7 +43,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { naam: tablet-android-8, api: 26, doel: default, soort: x86, profiel: "Nexus 10" }
+          - { naam: tablet-android-8, api: 26, doel: google_apis, soort: x86, profiel: "Nexus 10" }
           - { naam: tablet-android-14, api: 34, doel: google_apis, soort: x86_64, profiel: "pixel_c" }
           - { naam: tv-android-9, api: 28, doel: android-tv, soort: x86, profiel: "tv_1080p" }
     steps:
