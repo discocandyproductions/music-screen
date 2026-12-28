@@ -86,3 +86,25 @@ jobs:
         with:
           name: resultaat-${{ matrix.naam }}
           path: resultaat
+
+  # Zet de app en de beelden van de proef bij elkaar in een concept. Dat is alleen zichtbaar voor
+  # de eigenaar. De app is dan nog niet ondertekend, dus uitgeven gebeurt daarna met de hand.
+  concept:
+    name: Concept klaarzetten
+    needs: [bouw, probeer]
+    if: always() && needs.bouw.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: alles
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAAM: concept-${{ github.run_number }}
+        run: |
+          (cd alles && zip -qr ../alles.zip .)
+          gh release create "$NAAM" --draft --title "$NAAM" --notes "Automatisch gemaakt" alles.zip

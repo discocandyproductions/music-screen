@@ -33,16 +33,32 @@ Die app gebruikt dezelfde poorten als de gewone Music Assistant. Stop de gewone 
 
 Stoppen doe je in hetzelfde menu. Start je een andere app op de tv, dan stopt het vanzelf.
 
-### Op de tablet
+### Met de app, op tablet en tv
+
+De app **Muziekscherm** is er voor Android 6 en nieuwer, ook voor Android TV. Hij doet drie dingen
+die een browser niet kan:
+
+- Hij houdt het scherm aan.
+- Hij zoekt Music Assistant zelf op in je netwerk.
+- Hij probeert het vanzelf opnieuw als Music Assistant even weg is.
+
+De app toont de pagina van de plugin. Die moet dus wel geïnstalleerd zijn.
+
+Met de terugknop open je een klein menu. Daar kun je opnieuw zoeken, zelf een adres invullen of de
+app sluiten.
+
+### In een browser
 
 1. Open de instellingen van de plugin en zoek het adres op. Het eindigt op `/screen`.
-2. Open dat adres in de browser van je tablet.
+2. Open dat adres in de browser.
 3. Tik twee keer op het scherm voor schermvullend.
 
-Wil je een vaste speler laten zien? Kies die dan in de instellingen van de plugin.
+Niet elke browser houdt het scherm aan. Gebruik dan liever de app.
 
-De pagina probeert het scherm van je tablet aan te houden. Dat lukt niet in elke browser. Gaat het
-scherm toch uit, zet dan de schermtijd in de instellingen van je tablet langer.
+### Een vaste speler
+
+Het scherm volgt vanzelf de speler die muziek afspeelt. Wil je er altijd dezelfde zien? Kies die
+dan in de instellingen van de plugin.
 
 ## Goed om te weten
 
@@ -65,6 +81,12 @@ steeds overschreven.
 ```bash
 python scripts/bouw_pagina.py
 ```
+
+### De app
+
+De code van de app staat in `android-app`. GitHub bouwt en test hem bij elke wijziging, met een echte
+Music Assistant en nagebootste apparaten. Verhoog voor een nieuwe versie altijd `versionCode` en
+`versionName` in `android-app/app/build.gradle`.
 
 ## Licentie
 
