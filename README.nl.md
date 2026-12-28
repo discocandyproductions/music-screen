@@ -13,18 +13,32 @@ scherm volgt de taal van het apparaat: Nederlands of Engels.
 - Music Assistant 2.12 of nieuwer
 - Een tv met Google Cast, of een tablet met een browser
 
-## Proberen in de ontwikkelversie
+## Installeren
 
-De plugin staat nog niet in de catalogus van Music Assistant. Daarom werkt hij nu alleen in de
-aparte app **Music Assistant DEV SERVER** voor Home Assistant.
+Je hebt de plugin nodig. De Android-app is een extra, en werkt niet zonder de plugin.
 
-Zet daar bij de configuratie van de app:
+### 1. De plugin
 
-```yaml
-provider_repo: discocandyproductions/music-screen
-```
+De plugin staat nog niet in de catalogus van Music Assistant. Tot die tijd werkt hij alleen in de
+aparte app **Music Assistant DEV SERVER** voor Home Assistant. Die is bedoeld om te testen.
 
-Die app gebruikt dezelfde poorten als de gewone Music Assistant. Stop de gewone dus eerst.
+1. Installeer **Music Assistant DEV SERVER** in Home Assistant. Start hem nog niet.
+2. Open de configuratie, vul bij **Provider repository** `discocandyproductions/music-screen` in
+   en sla op.
+3. Stop je gewone Music Assistant. Ze gebruiken dezelfde poorten en kunnen niet samen draaien.
+4. Start de DEV SERVER. Die heeft een eigen, lege bibliotheek. Voeg daar je muziek en spelers toe.
+5. Voeg in de instellingen de plugin **Muziekscherm** toe.
+
+Terug naar hoe het was? Stop de DEV SERVER en start je gewone Music Assistant weer.
+
+### 2. De Android-app, voor tablet en tv (extra)
+
+1. Open de [nieuwste uitgave](https://github.com/discocandyproductions/music-screen/releases/latest) op je tablet.
+2. Download onder **Assets** het bestand dat eindigt op `.apk`. De broncode heb je niet nodig.
+3. Open het bestand en sta de installatie één keer toe, want de app staat niet in de Play Store.
+4. Open **Muziekscherm**. De app vindt Music Assistant zelf.
+
+Voor een tv stuur je hetzelfde bestand door, bijvoorbeeld met de app **Send files to TV**.
 
 ## Gebruiken
 
