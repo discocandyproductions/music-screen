@@ -41,8 +41,8 @@ Stoppen doe je in hetzelfde menu. Start je een andere app op de tv, dan stopt he
 
 Wil je een vaste speler laten zien? Kies die dan in de instellingen van de plugin.
 
-Het scherm van je tablet blijft aan zolang de pagina open staat. Lukt dat niet, tik dan één keer op
-het scherm. Sommige browsers hebben dat nodig.
+De pagina probeert het scherm van je tablet aan te houden. Dat lukt niet in elke browser. Gaat het
+scherm toch uit, zet dan de schermtijd in de instellingen van je tablet langer.
 
 ## Goed om te weten
 
