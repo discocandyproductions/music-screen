@@ -1,4 +1,4 @@
-# Muziekscherm voor Music Assistant
+# Music Screen voor Music Assistant
 
 [English](README.md)
 
@@ -27,7 +27,7 @@ aparte app **Music Assistant DEV SERVER** voor Home Assistant. Die is bedoeld om
    en sla op.
 3. Stop je gewone Music Assistant. Ze gebruiken dezelfde poorten en kunnen niet samen draaien.
 4. Start de DEV SERVER. Die heeft een eigen, lege bibliotheek. Voeg daar je muziek en spelers toe.
-5. Voeg in de instellingen de plugin **Muziekscherm** toe.
+5. Voeg in de instellingen de plugin **Music Screen** toe.
 
 Terug naar hoe het was? Stop de DEV SERVER en start je gewone Music Assistant weer.
 
@@ -36,7 +36,7 @@ Terug naar hoe het was? Stop de DEV SERVER en start je gewone Music Assistant we
 1. Open de [nieuwste uitgave](https://github.com/discocandyproductions/music-screen/releases/latest) op je tablet.
 2. Download onder **Assets** het bestand dat eindigt op `.apk`. De broncode heb je niet nodig.
 3. Open het bestand en sta de installatie één keer toe, want de app staat niet in de Play Store.
-4. Open **Muziekscherm**. De app vindt Music Assistant zelf.
+4. Open **Music Screen**. De app vindt Music Assistant zelf.
 
 Voor een tv stuur je hetzelfde bestand door, bijvoorbeeld met de app **Send files to TV**.
 
@@ -52,7 +52,7 @@ Stoppen doe je in hetzelfde menu. Start je een andere app op de tv, dan stopt he
 
 ### Met de app, op tablet en tv
 
-De app **Muziekscherm** is er voor Android 6 en nieuwer, ook voor Android TV. Hij doet drie dingen
+De app **Music Screen** is er voor Android 6 en nieuwer, ook voor Android TV. Hij doet drie dingen
 die een browser niet kan:
 
 - Hij houdt het scherm aan.

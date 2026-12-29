@@ -81,7 +81,7 @@ def bouw() -> str:
         '<meta charset="utf-8">\n',
         '<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        "<title>Muziekscherm</title>\n"
+        "<title>Music Screen</title>\n"
         "<script>window.MUZIEKSCHERM = /*INSTELLINGEN*/{};</script>\n",
     )
 

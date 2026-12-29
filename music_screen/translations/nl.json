@@ -1,6 +1,6 @@
 {
   "manifest": {
-    "name": "Muziekscherm",
+    "name": "Music Screen",
     "description": "Toont schermvullend wat er speelt op een tv, tablet of andere browser in je thuisnetwerk: artiestfoto's en logo, de hoes met een draaiende cd, en songtekst die meeloopt met de muziek. Op het scherm zelf hoef je niet in te loggen."
   },
   "config_entries": {

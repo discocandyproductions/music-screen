@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_naam">Muziekscherm</string>
+    <string name="app_naam">Music Screen</string>
 
     <string name="zoeken_titel">Music Assistant zoeken</string>
     <string name="zoeken_uitleg">Dit duurt een paar seconden.</string>
@@ -14,7 +14,7 @@
     <string name="onbereikbaar_uitleg">%1$s\nDe app probeert het vanzelf opnieuw.</string>
 
     <string name="plugin_titel">De plugin ontbreekt</string>
-    <string name="plugin_uitleg">Music Assistant is gevonden op %1$s, maar de plugin Muziekscherm draait daar niet. De app probeert het vanzelf opnieuw.</string>
+    <string name="plugin_uitleg">Music Assistant is gevonden op %1$s, maar de plugin Music Screen draait daar niet. De app probeert het vanzelf opnieuw.</string>
 
     <string name="geen_browser">Android System WebView ontbreekt of staat uit op dit apparaat. Installeer het of zet het aan, en open deze app daarna opnieuw.</string>
 

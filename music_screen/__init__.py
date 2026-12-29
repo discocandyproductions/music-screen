@@ -1,5 +1,5 @@
 """
-Muziekscherm: een plugin voor Music Assistant.
+Music Screen: een plugin voor Music Assistant.
 
 De plugin deelt een schermvullende muziekpagina op je thuisnetwerk. Een tv of tablet
 hoeft daardoor niet in te loggen en krijgt nooit een sleutel in handen.
