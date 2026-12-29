@@ -63,7 +63,7 @@ class Televisie:
         self.cast = cast
         cast.wait(timeout=WACHT_OP_VERBINDING)
         if not cast.socket_client.is_connected:
-            msg = f"Geen verbinding met {self.naam}"
+            msg = f"Cannot connect to {self.naam}"
             raise TimeoutError(msg)
 
         # Altijd opnieuw starten. Een DashCast die al een pagina toont, luistert niet meer.
@@ -72,7 +72,7 @@ class Televisie:
         uiterlijk = time.monotonic() + WACHT_OP_DASHCAST
         while DASHCAST_KANAAL not in cast.socket_client.app_namespaces:
             if time.monotonic() > uiterlijk:
-                msg = f"DashCast start niet op {self.naam}"
+                msg = f"DashCast does not start on {self.naam}"
                 raise TimeoutError(msg)
             time.sleep(0.1)
 
@@ -164,7 +164,7 @@ class Televisies:
 
         return Televisie(
             apparaat_id=apparaat_id,
-            naam=eigenschappen.get("fn") or "Tv",
+            naam=eigenschappen.get("fn") or "TV",
             model=eigenschappen.get("md") or "",
             adres=adressen[0],
             poort=info.port or 8009,
@@ -201,7 +201,7 @@ class Televisies:
             await asyncio.to_thread(televisie.toon, pagina)
         except (TimeoutError, pychromecast.error.PyChromecastError) as fout:
             await asyncio.to_thread(televisie.verbreek)
-            msg = f"{televisie.naam} toont de pagina niet: {fout}"
+            msg = f"{televisie.naam} does not show the page: {fout}"
             raise PlayerUnavailableError(msg) from fout
 
         cast = televisie.cast
@@ -219,7 +219,7 @@ class Televisies:
         # Een oude verbinding telt niet meer mee
         if televisie.cast is not cast:
             return
-        self.mass.dashboard.end_session(self._menu_id(televisie), "de tv toont iets anders")
+        self.mass.dashboard.end_session(self._menu_id(televisie), "the TV shows something else")
         self.mass.create_task(asyncio.to_thread(televisie.verbreek))
 
     async def _verwijder(self, naam: str) -> None:

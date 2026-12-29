@@ -281,8 +281,8 @@ class Scherm:
             with system_auth_context():
                 antwoord = await self._zoek_antwoord(opdracht, gegevens)
         except (MusicAssistantError, ValueError, LookupError, TypeError) as fout:
-            self.logger.debug("Vraag %s van een scherm mislukt: %s", opdracht, fout)
-            self.stuur({"message_id": nummer, "error_code": 1, "details": "Niet beschikbaar"})
+            self.logger.debug("Request %s from a screen failed: %s", opdracht, fout)
+            self.stuur({"message_id": nummer, "error_code": 1, "details": "Not available"})
         else:
             self.stuur({"message_id": nummer, "result": antwoord})
 
@@ -316,14 +316,14 @@ class Scherm:
             volledig_nummer = await self.mass.music.tracks.get(item_id, bron)
             return list(await self.mass.metadata.get_track_lyrics(volledig_nummer))
 
-        msg = f"Onbekende vraag: {opdracht}"
+        msg = f"Unknown request: {opdracht}"
         raise ValueError(msg)
 
     def _controleer_item(self, soort: Any, item_id: Any, bron: Any) -> tuple[str, str, str]:
         """Weiger alles wat niet hoort bij de muziek die dit scherm heeft gezien."""
         kenmerk = (str(soort), str(item_id), str(bron))
         if kenmerk not in self.bekende_items:
-            msg = "Dit hoort niet bij wat er speelt"
+            msg = "This does not belong to what is playing"
             raise ValueError(msg)
         return kenmerk
 
@@ -360,7 +360,7 @@ class Muziekpagina:
                 ),
             ),
         ]
-        self.logger.info("De muziekpagina staat op %s", self.plugin.paginaadres)
+        self.logger.info("The music page is at %s", self.plugin.paginaadres)
 
     async def stop(self) -> None:
         """Haal de pagina weg en sluit alle schermen."""
@@ -374,7 +374,7 @@ class Muziekpagina:
     async def _geef_pagina(self, verzoek: web.Request) -> web.Response:
         """Stuur de pagina naar een browser."""
         if not is_thuisnetwerk(verzoek):
-            return web.Response(status=403, text="Alleen bereikbaar in je eigen netwerk.")
+            return web.Response(status=403, text="Only available on your home network.")
 
         # Een '<' in een instelling mag de pagina nooit kunnen veranderen
         instellingen = json.dumps(self.plugin.pagina_instellingen).replace("<", "\\u003c")
