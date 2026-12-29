@@ -9,6 +9,7 @@ alleen antwoord op de paar vragen die de pagina nodig heeft. Bedienen kan niet.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import ipaddress
 import json
 import time
@@ -40,8 +41,8 @@ if TYPE_CHECKING:
 PAGINA_ADRES = "/screen"
 VERBINDING_ADRES = "/screen/ws"
 
-# Hiermee weet een open pagina dat hij de code moet vragen. Staat ook in scripts/bouw_pagina.py.
-SLUITCODE_ZONDER_CODE = 4401
+# Hiermee weet een open pagina dat hij opnieuw moet laden. Staat ook in scripts/bouw_pagina.py.
+SLUITCODE_OPNIEUW_LADEN = 4401
 
 # Op deze plek in de pagina zet de plugin de instellingen
 PLEK_VOOR_INSTELLINGEN = "/*INSTELLINGEN*/{}"
@@ -352,12 +353,16 @@ class Muziekpagina:
         self.schermen: set[Scherm] = set()
         self._opruimen: list[Callable[[], None]] = []
         self._html = ""
+        self._versie = ""
         self._html_code = ""
 
     async def start(self) -> None:
         """Maak de pagina bereikbaar en luister mee met Music Assistant."""
         map_ = Path(__file__).parent
         self._html = await asyncio.to_thread((map_ / "pagina.html").read_text, encoding="utf-8")
+
+        # Een korte vingerafdruk van de pagina. Die verandert vanzelf bij elke nieuwe versie.
+        self._versie = hashlib.sha256(self._html.encode()).hexdigest()[:12]
         self._html_code = await asyncio.to_thread((map_ / "code.html").read_text, encoding="utf-8")
 
         webserver = self.mass.webserver
@@ -400,7 +405,8 @@ class Muziekpagina:
             return self._antwoord(self._html_code, status=401)
 
         # Een '<' in een instelling mag de pagina nooit kunnen veranderen
-        instellingen = json.dumps(self.plugin.pagina_instellingen).replace("<", "\\u003c")
+        keuzes = {**self.plugin.pagina_instellingen, "VERSIE": self._versie}
+        instellingen = json.dumps(keuzes).replace("<", "\\u003c")
         return self._antwoord(self._html.replace(PLEK_VOOR_INSTELLINGEN, instellingen, 1))
 
     @staticmethod
@@ -425,11 +431,14 @@ class Muziekpagina:
         if len(self.schermen) >= MAXIMUM_SCHERMEN:
             return web.Response(status=503)
 
-        # De code is aangezet terwijl deze pagina open stond. Laat hem dan opnieuw laden.
-        if not self._mag_kijken(verzoek):
+        # De code is aangezet terwijl deze pagina open stond, of de plugin is bijgewerkt.
+        # Laat de pagina dan opnieuw laden, anders blijft een scherm op de oude versie staan.
+        # Een pagina van voor 0.1.3 stuurt geen versie mee. Die laten we gewoon doorwerken.
+        is_verouderd = verzoek.query.get("version", self._versie) != self._versie
+        if is_verouderd or not self._mag_kijken(verzoek):
             weigering = web.WebSocketResponse()
             await weigering.prepare(verzoek)
-            await weigering.close(code=SLUITCODE_ZONDER_CODE)
+            await weigering.close(code=SLUITCODE_OPNIEUW_LADEN)
             return weigering
 
         speler_id = verzoek.query.get("player") or self.plugin.gekozen_speler

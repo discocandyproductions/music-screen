@@ -25,15 +25,18 @@ VASTE_INSTELLINGEN = {
 }
 
 # Deze waarden kiest de gebruiker in Music Assistant
-KEUZES = ["SONGTEKST_TONEN", "WOORDEN_BEWEGEN", "CD_DRAAIT", "FOTO_WISSELT_NA"]
+KEUZES = ["SONGTEKST_TONEN", "WOORDEN_BEWEGEN", "CD_DRAAIT", "CD_ROLT_ELKE", "FOTO_WISSELT_NA"]
 
 
-# Praat met de plugin. Klopt de code in het adres niet meer, dan sluit de plugin met nummer 4401.
-# De pagina laadt dan opnieuw en vraagt om de code, in plaats van stil te blijven staan.
+# Praat met de plugin, en vertel erbij welke versie van de pagina hier open staat.
+# Klopt de code in het adres niet meer, of is de plugin bijgewerkt? Dan sluit de plugin met
+# nummer 4401 en laadt de pagina opnieuw, in plaats van stil of verouderd te blijven staan.
 VERBINDING_MAKEN = """<script>
 window.maakVerbinding = function () {
   var begin = window.location.origin.replace(/^http/, 'ws');
-  var verbinding = new WebSocket(begin + '/screen/ws' + window.location.search);
+  var vragen = window.location.search ? window.location.search + '&' : '?';
+  var adres = begin + '/screen/ws' + vragen + 'version=' + window.MUZIEKSCHERM.VERSIE;
+  var verbinding = new WebSocket(adres);
 
   verbinding.addEventListener('close', function (melding) {
     if (melding.code === 4401) window.location.reload();

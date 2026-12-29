@@ -112,6 +112,7 @@ class MuziekschermPlugin(PluginProvider):
             "SONGTEKST_TONEN": bool(self.get_config_value("show_lyrics", True)),
             "WOORDEN_BEWEGEN": bool(self.get_config_value("moving_words", True)),
             "CD_DRAAIT": bool(self.get_config_value("spinning_cd", True)),
+            "CD_ROLT_ELKE": int(str(self.get_config_value("roll_seconds", 40))),
             "FOTO_WISSELT_NA": int(str(self.get_config_value("photo_seconds", 20))),
         }
 
@@ -138,6 +139,12 @@ class MuziekschermPlugin(PluginProvider):
             ConfigEntry(key="show_lyrics", type=ConfigEntryType.BOOLEAN, default_value=True),
             ConfigEntry(key="moving_words", type=ConfigEntryType.BOOLEAN, default_value=True),
             ConfigEntry(key="spinning_cd", type=ConfigEntryType.BOOLEAN, default_value=True),
+            ConfigEntry(
+                key="roll_seconds",
+                type=ConfigEntryType.INTEGER,
+                default_value=40,
+                range=(0, 600),
+            ),
             ConfigEntry(
                 key="photo_seconds",
                 type=ConfigEntryType.INTEGER,

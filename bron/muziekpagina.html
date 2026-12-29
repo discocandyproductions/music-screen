@@ -158,6 +158,37 @@
     to   { transform: rotate(360deg); }
   }
 
+  /* ---------- Af en toe rolt de cd een keer over de hoes ----------
+     1. Achter de hoes vandaan naar rechts.
+     2. Terug, en nu ligt hij voor de hoes.
+     3. Even stil en recht, zodat je het plaatje kunt lezen.
+     4. Naar links het beeld uit. Daarna schuift hij weer gewoon achter de hoes heen en weer.
+     Het draaien past bij de afstand, anders lijkt het glijden in plaats van rollen. */
+  .cdRolt #cdVak {
+    border-radius: 50%;
+    transition: none;
+    animation: cdRollen 8.2s linear both;
+  }
+
+  .cdRolt #cd { animation: cdRolDraai 8.2s linear both; }
+
+  @keyframes cdRollen {
+    0%        { transform: translateX(0);          z-index: 0; animation-timing-function: ease-in-out; }
+    14.3%     { transform: translateX(108%);       z-index: 0; animation-timing-function: step-end; box-shadow: none; }
+    14.31%    { transform: translateX(108%);       z-index: 2; animation-timing-function: ease-in-out; }
+    28.6%     { transform: translate(44%, 4%);     z-index: 2; box-shadow: 0 1vh 3vh rgba(0, 0, 0, 0.55); }
+    82.5%     { transform: translate(44%, 4%);     z-index: 2; box-shadow: 0 1vh 3vh rgba(0, 0, 0, 0.55); animation-timing-function: ease-in; }
+    97%, 100% { transform: translate(-150%, 4%);   z-index: 2; }
+  }
+
+  @keyframes cdRolDraai {
+    0%             { transform: rotate(-51deg); animation-timing-function: ease-in-out; }
+    14.3%, 14.31%  { transform: rotate(73deg);  animation-timing-function: ease-in-out; }
+    28.6%          { transform: rotate(0deg); }
+    82.5%          { transform: rotate(0deg);   animation-timing-function: ease-in; }
+    97%, 100%      { transform: rotate(-222deg); }
+  }
+
   /* De voorkant ligt boven op de cd */
   #voorkant {
     position: absolute;
@@ -609,6 +640,9 @@
 
   // false = de cd staat stil. Handig als de tablet het draaien te zwaar vindt.
   var CD_DRAAIT = true;                           // ← AANPASSEN (mag zo blijven)
+
+  // Na zoveel seconden rolt de cd een keer over de hoes. 0 = nooit.
+  var CD_ROLT_ELKE = 40;                          // ← AANPASSEN (mag zo blijven)
 
   // false = toon geen extra info, zoals jaar, genre en het verhaal over de artiest
   var INFO_TONEN = true;                          // ← AANPASSEN (mag zo blijven)
@@ -1379,7 +1413,46 @@
   // De plaat voor albums zonder eigen cd-plaatje. Getekend, dus zonder extra bestand.
   var GETEKENDE_PLAAT = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Cdefs%3E%3CclipPath id=%27c%27%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2797.5%27/%3E%3C/clipPath%3E%3Cfilter id=%27z%27 x=%27-.5%27 y=%27-.5%27 width=%272%27 height=%272%27%3E%3CfeGaussianBlur stdDeviation=%276%27/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2799%27 fill=%27%230b0b0c%27/%3E%3Cg clip-path=%27url%28%23c%29%27%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2798%27 fill=%27%23141415%27/%3E%3Cpath d=%27M100 100L182 6L218 59ZM100 100L18 194L-18 141Z%27 fill=%27%23fff%27 opacity=%27.15%27 filter=%27url%28%23z%29%27/%3E%3C/g%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2750%27 fill=%27%23050506%27/%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2739.5%27 fill=%27none%27 stroke=%27%2326272a%27 stroke-width=%27.8%27/%3E%3Cpath d=%27M64 100a36 36 0 0 1 72 0z%27 fill=%27%23f0b429%27/%3E%3Cpath d=%27M64 100a36 36 0 0 0 72 0z%27 fill=%27%23d9822b%27/%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%273.2%27 fill=%27%23050506%27/%3E%3C/svg%3E';
 
+  var rolTimer = null;
+  var laatsteKeerGerold = Date.now();
+
+  // Net iets langer dan de beweging in de opmaak, zodat die altijd af is
+  var ROLLEN_DUURT = 8400;
+
+  function stopRollen() {
+    clearTimeout(rolTimer);
+    vind('pagina').classList.remove('cdRolt');
+  }
+
+  function magCdRollen() {
+    var pagina = vind('pagina').classList;
+    if (CD_ROLT_ELKE <= 0 || Date.now() - laatsteKeerGerold < CD_ROLT_ELKE * 1000) return false;
+
+    // Hij moet eerst helemaal achter de hoes zitten, anders verspringt hij
+    if (!pagina.contains('metCd') || pagina.contains('cdEruit')) return false;
+
+    // Staat de artiesteninfo in beeld, dan zie je de hoes niet. Dan wachten we even.
+    if (pagina.contains('metArtiestinfo')) return false;
+
+    // Bij pauze, of als draaien uit staat voor een trage tablet, rolt er niets
+    return vind('cd').classList.contains('draait');
+  }
+
+  // Gaat elke 10 seconden af: de cd schuift eruit, schuift terug, of rolt een keer
+  function beweegCd() {
+    if (!magCdRollen()) {
+      vind('pagina').classList.toggle('cdEruit');
+      return;
+    }
+
+    laatsteKeerGerold = Date.now();
+    vind('pagina').classList.add('cdRolt');
+    rolTimer = setTimeout(stopRollen, ROLLEN_DUURT);
+  }
+
   function verbergCd() {
+    // Bij een ander album hoort een andere cd, dus ook niet doorrollen met de oude
+    stopRollen();
     toon('cdVak', false);
     vind('pagina').classList.remove('metCd');
   }
@@ -1394,7 +1467,7 @@
     }, 50);
   }
 
-  // Cd-art hoort bij het album. Heeft het album er geen, dan zie je alleen de hoes.
+  // Cd-art hoort bij het album. Heeft het album er geen, dan zie je de getekende plaat.
   function zoekCd(album, sleutel) {
     huidigAlbum = album || null;
     verbergCd();
@@ -1429,6 +1502,11 @@
       }, function (cd) {
         vulTestAan('MISLUKT, cd: ' + korteNaam(cd) + ' (' + cd.provider + ')');
       });
+
+    }, function () {
+      // Music Assistant kent het album niet (meer). Zonder dit bleef de plaat dan weg.
+      toonBron('Cd', null);
+      if (getoondAlbum === sleutel) zetCdInBeeld(GETEKENDE_PLAAT);
     });
   }
 
@@ -2286,9 +2364,7 @@
     setInterval(bewaakVerbinding, CONTROLEER_ELKE);
 
     // De cd komt om de 10 seconden achter de hoes vandaan, of gaat weer terug
-    setInterval(function () {
-      vind('pagina').classList.toggle('cdEruit');
-    }, 10000);
+    setInterval(beweegCd, 10000);
   }
 })();
 </script>

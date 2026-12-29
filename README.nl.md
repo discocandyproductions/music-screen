@@ -68,6 +68,15 @@ app sluiten.
 
 Niet elke browser houdt het scherm aan. Gebruik dan liever de app.
 
+### Na een update
+
+Een open scherm laadt na een update van de plugin vanzelf de nieuwe versie (vanaf versie 0.1.3).
+
+### De rollende cd
+
+De cd schuift achter de hoes vandaan. Af en toe rolt hij één keer over de hoes (vanaf versie 0.1.3).
+Hoe vaak kies je in de instellingen van de plugin. Met 0 rolt hij nooit.
+
 ### Een vaste speler
 
 Het scherm volgt vanzelf de speler die muziek afspeelt. Wil je er altijd dezelfde zien? Kies die

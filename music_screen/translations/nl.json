@@ -25,6 +25,10 @@
       "label": "Cd laten draaien",
       "description": "Zet dit uit als een trage tablet het niet bijhoudt."
     },
+    "roll_seconds": {
+      "label": "Seconden tussen het rollen van de cd",
+      "description": "Af en toe rolt de cd eruit, ligt even voor de hoes en rolt dan weg. Bij 0 gebeurt dit niet."
+    },
     "photo_seconds": {
       "label": "Seconden per artiestfoto",
       "description": "Bij 0 blijft dezelfde foto staan."

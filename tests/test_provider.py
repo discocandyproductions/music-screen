@@ -65,6 +65,7 @@ async def test_pagina_zonder_inloggen(mass: MusicAssistant, plugin: PluginProvid
         tekst = await antwoord.text()
     assert antwoord.status == 200
     assert '"FOTO_WISSELT_NA": 20' in tekst
+    assert '"CD_ROLT_ELKE": 40' in tekst
     assert "/*INSTELLINGEN*/" not in tekst
 
 
@@ -296,6 +297,28 @@ def test_schermteksten_zijn_compleet() -> None:
     assert {"nl", "en"} <= talen.keys()
     assert talen["en"]
     assert all(teksten == talen["en"] for teksten in talen.values())
+
+
+async def test_verouderde_pagina_laadt_opnieuw(
+    mass: MusicAssistant, plugin: PluginProvider
+) -> None:
+    """Na een update laadt een open pagina opnieuw, in plaats van de oude versie te tonen."""
+    adres = f"{_server(mass)}/screen"
+    async with aiohttp.ClientSession() as browser:
+        pagina = await (await browser.get(adres)).text()
+        gevonden = re.search(r'"VERSIE": "(\w+)"', pagina)
+        assert gevonden
+
+        oud = await browser.ws_connect(
+            f"{adres}/ws?version=oud", origin=_server(mass), autoclose=False
+        )
+        await oud.receive(timeout=5)
+        assert oud.close_code == 4401
+
+        # De huidige pagina werkt, en ook een pagina van voor deze controle
+        for goed in (f"?version={gevonden[1]}", ""):
+            async with browser.ws_connect(f"{adres}/ws{goed}", origin=_server(mass)) as huidig:
+                assert "result" in await _vraag(huidig, "time")
 
 
 async def _zet_code(mass: MusicAssistant, plugin: PluginProvider, aan: bool) -> Any:

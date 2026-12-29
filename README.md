@@ -48,6 +48,11 @@ For a TV, send the same file to it with an app such as **Send files to TV**.
 
 The screen follows the player that is playing. You can pick a fixed player in the settings.
 
+**After an update** of the plugin, an open screen loads the new version by itself (from version 0.1.3).
+
+**The rolling CD:** once in a while the CD rolls over the cover (from version 0.1.3). Choose how often
+in the settings of the plugin. With 0 it never rolls.
+
 ## Your own images and lyrics
 
 You do not have to do anything: Music Assistant looks up missing images and lyrics online. Do you
