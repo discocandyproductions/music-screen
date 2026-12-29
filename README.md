@@ -52,6 +52,47 @@ For a TV, send the same file to it with an app such as **Send files to TV**.
 
 The screen follows the player that is playing. You can pick a fixed player in the settings.
 
+## Your own images and lyrics
+
+You do not have to do anything: Music Assistant looks up missing images and lyrics online. Do you
+have your own files next to your music? Then the screen shows those first.
+
+```text
+Music/
+  Artist name/
+    logo.png             artist logo, transparent
+    fanart.jpg           large background photo
+    landscape.jpg        second background photo
+    artist.jpg           small artist photo
+    artist.nfo           story about the artist
+    Album name/
+      cover.jpg          album cover
+      discart.png        the spinning CD, transparent
+      01 Track.flac
+      01 Track.lrc       lyrics with times, same name as the track
+```
+
+- **Use exactly these names, in lower case.** `Logo.png` does not work.
+- `folder.jpg` also works for the cover and for the small artist photo.
+- Images may be `jpg`, `jpeg`, `png` or `gif`. Use `png` for the logo and the CD, because those
+  need transparent parts.
+- The artist folder must have the name of the artist, with the albums inside it.
+
+**Coming from Kodi?** Some names are different. Copy these files instead of renaming them, so Kodi
+keeps working:
+
+| Kodi | Music Assistant |
+|---|---|
+| `clearlogo.png` | `logo.png` |
+| `cdart.png` | `discart.png` |
+| `fanart1.jpg`, `fanart2.jpg` | not used, only `fanart.jpg` |
+
+**Added an image later?** Music Assistant does not notice it by itself. Open the menu of the artist
+or album and choose **Update metadata**.
+
+This works for music in your own folders or on a NAS. For streaming services, Music Assistant only
+uses the images it finds online.
+
 ## Good to know
 
 - Anyone on your home network can open the page and see what is playing. No login is needed.

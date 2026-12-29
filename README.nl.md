@@ -77,6 +77,47 @@ Niet elke browser houdt het scherm aan. Gebruik dan liever de app.
 Het scherm volgt vanzelf de speler die muziek afspeelt. Wil je er altijd dezelfde zien? Kies die
 dan in de instellingen van de plugin.
 
+## Je eigen afbeeldingen en songteksten
+
+Je hoeft niets te doen: Music Assistant zoekt ontbrekende afbeeldingen en songteksten op internet.
+Heb je eigen bestanden bij je muziek staan? Dan toont het scherm die als eerste.
+
+```text
+Muziek/
+  Naam van de artiest/
+    logo.png             logo van de artiest, doorzichtig
+    fanart.jpg           grote achtergrondfoto
+    landscape.jpg        tweede achtergrondfoto
+    artist.jpg           kleine artiestfoto
+    artist.nfo           verhaal over de artiest
+    Naam van het album/
+      cover.jpg          hoes van het album
+      discart.png        de draaiende cd, doorzichtig
+      01 Nummer.flac
+      01 Nummer.lrc      songtekst met tijden, zelfde naam als het nummer
+```
+
+- **Gebruik precies deze namen, met kleine letters.** `Logo.png` werkt niet.
+- `folder.jpg` werkt ook, voor de hoes en voor de kleine artiestfoto.
+- Een afbeelding mag `jpg`, `jpeg`, `png` of `gif` zijn. Neem `png` voor het logo en de cd, want
+  die hebben doorzichtige delen.
+- De map van de artiest moet de naam van de artiest hebben, met de albums erin.
+
+**Kom je van Kodi?** Dan heten sommige bestanden anders. Kopieer ze in plaats van ze te hernoemen,
+dan blijft Kodi ook werken:
+
+| Kodi | Music Assistant |
+|---|---|
+| `clearlogo.png` | `logo.png` |
+| `cdart.png` | `discart.png` |
+| `fanart1.jpg`, `fanart2.jpg` | niet gebruikt, alleen `fanart.jpg` |
+
+**Later een afbeelding toegevoegd?** Music Assistant merkt dat niet vanzelf. Open het menu van de
+artiest of het album en kies **Metadata bijwerken**.
+
+Dit werkt voor muziek in je eigen mappen of op een NAS. Bij streamingdiensten gebruikt Music
+Assistant alleen de afbeeldingen die het op internet vindt.
+
 ## Goed om te weten
 
 - Iedereen op je thuisnetwerk kan de pagina openen en zien wat er speelt.
