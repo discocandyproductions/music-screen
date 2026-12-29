@@ -27,7 +27,7 @@ You need Music Assistant 2.12 or newer, or a beta of it.
 2. Enable the **community catalog**, if you have not done that before.
 3. Search for **Music Screen** and add it.
 
-Do you not see it yet? Choose **Check for updates** in the Marketplace.
+Do you not see it yet? Choose **Check for changes** in the Marketplace.
 
 ### 2. The Android app, for tablet and TV (optional)
 
