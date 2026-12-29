@@ -87,11 +87,41 @@ keeps working:
 | `cdart.png` | `discart.png` |
 | `fanart1.jpg`, `fanart2.jpg` | not used, only `fanart.jpg` |
 
-**Added an image later?** Music Assistant does not notice it by itself. Open the menu of the artist
+**Added an image later?** Music Assistant does not notice a new image by itself. Open the menu of the artist
 or album and choose **Update metadata**.
 
 This works for music in your own folders or on a NAS. For streaming services, Music Assistant only
 uses the images it finds online.
+
+### Lyrics
+
+The screen shows lyrics that follow the music. That only works with **timed** lyrics: text that
+says when each line is sung. Text without times is not shown.
+
+Lyrics come from one of these places:
+
+1. **A `.lrc` file next to the track**, with exactly the same name: `01 Track.flac` and
+   `01 Track.lrc`.
+2. **Timed lyrics inside the music file** itself.
+3. **Online**, through LRCLIB. Music Assistant does this by itself when it finds nothing in your
+   own files.
+
+A `.lrc` file is plain text, with the time in minutes and seconds in front of each line:
+
+```text
+[00:12.50]First line of the song
+[00:16.00]Second line of the song
+```
+
+You do not have to type these yourself. The free program
+[LRCGET](https://github.com/tranxuanthang/lrcget) looks up lyrics for a whole music folder and saves
+them as `.lrc` files.
+
+**Added a `.lrc` file later?** Music Assistant finds it the next time it syncs your music folder.
+
+**No lyrics on the screen?** Check that **Show lyrics** is on in the settings of the plugin. If a
+music file holds lyrics without times, Music Assistant uses those and does not look online. A
+`.lrc` file next to the track solves that.
 
 ## Good to know
 

@@ -118,6 +118,37 @@ artiest of het album en kies **Metadata bijwerken**.
 Dit werkt voor muziek in je eigen mappen of op een NAS. Bij streamingdiensten gebruikt Music
 Assistant alleen de afbeeldingen die het op internet vindt.
 
+### Songteksten
+
+Het scherm toont songteksten die meelopen met de muziek. Dat kan alleen met een tekst **met
+tijden**, waarin staat wanneer elke regel wordt gezongen. Een tekst zonder tijden wordt niet getoond.
+
+De songtekst komt van een van deze plekken:
+
+1. **Een `.lrc`-bestand naast het nummer**, met precies dezelfde naam: `01 Nummer.flac` en
+   `01 Nummer.lrc`.
+2. **Een songtekst met tijden in het muziekbestand** zelf.
+3. **Internet**, via LRCLIB. Dat doet Music Assistant vanzelf als er in je eigen bestanden niets
+   staat.
+
+Een `.lrc`-bestand is gewone tekst, met voor elke regel de tijd in minuten en seconden:
+
+```text
+[00:12.50]Eerste regel van het lied
+[00:16.00]Tweede regel van het lied
+```
+
+Je hoeft dat niet zelf te typen. Het gratis programma
+[LRCGET](https://github.com/tranxuanthang/lrcget) zoekt songteksten voor een hele muziekmap en
+bewaart ze als `.lrc`-bestanden.
+
+**Later een `.lrc`-bestand toegevoegd?** Music Assistant vindt het bij de volgende synchronisatie
+van je muziekmap.
+
+**Geen songtekst in beeld?** Kijk of de songtekst aan staat in de instellingen van de plugin. Staat
+er in een muziekbestand een tekst zonder tijden, dan gebruikt Music Assistant die en zoekt het niet
+op internet. Een `.lrc`-bestand naast het nummer lost dat op.
+
 ## Goed om te weten
 
 - Iedereen op je thuisnetwerk kan de pagina openen en zien wat er speelt.
