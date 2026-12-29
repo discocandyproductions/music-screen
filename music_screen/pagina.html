@@ -189,44 +189,14 @@ window.maakVerbinding = function () {
     box-shadow: 0 1vh 4vh rgba(0, 0, 0, 0.8);
   }
 
-  /* ---------- Vervanger als er geen hoes is: alleen een ronde plaat ----------
-     Alles is getekend met kleurverlopen, dus er is geen extra bestand nodig. */
+  /* ---------- Als er geen hoes is: een zwarte platenhoes ----------
+     Getekend in plaats van een foto, dus klein en scherp op elk scherm. Je ziet de afdruk van de
+     plaat, zoals bij een oude hoes. Naar beneden loopt alles weg in het zwart van het scherm. */
   #geenHoes {
-    position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 50%;
-    /* Een dun lichter randje, anders valt een zwarte plaat weg op een donkere achtergrond.
-       De schaduw staat hier en niet op de plaat zelf, want die draait en dan draait hij mee. */
-    box-shadow: 0 0 0 0.25vh #3a4250, 0 1vh 4vh rgba(0, 0, 0, 0.8);
-  }
-
-  /* De plaat met groeven. De lichte banen laten zien dat hij draait. */
-  #plaat {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background:
-      linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.13) 50%, transparent 62%),
-      repeating-radial-gradient(circle, #0c0e12 0, #0c0e12 0.5vh, #1b1f27 0.6vh, #0c0e12 0.7vh);
-    animation: draaien 6s linear infinite;
-    animation-play-state: paused;
-  }
-
-  #plaat.draait { animation-play-state: running; }
-
-  /* Het etiket in het midden, met een gaatje */
-  #etiket {
-    position: absolute;
-    top: 32%;
-    left: 32%;
-    width: 36%;
-    height: 36%;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle, #10141b 0, #10141b 9%, transparent 10%),
-      linear-gradient(180deg, #f0b429 0%, #f0b429 50%, #d9822b 50%, #d9822b 100%);
+    background: #000 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 400%27%3E%3Cdefs%3E%3CradialGradient id=%27g%27%3E%3Cstop offset=%270%27 stop-color=%27%23a4a7aa%27/%3E%3Cstop offset=%27.45%27 stop-color=%27%23a4a7aa%27 stop-opacity=%27.5%27/%3E%3Cstop offset=%271%27 stop-color=%27%23a4a7aa%27 stop-opacity=%270%27/%3E%3C/radialGradient%3E%3CradialGradient id=%27d%27%3E%3Cstop offset=%270%27 stop-color=%27%23000%27/%3E%3Cstop offset=%271%27 stop-color=%27%23000%27 stop-opacity=%270%27/%3E%3C/radialGradient%3E%3Cfilter id=%27z%27 x=%27-.2%27 y=%27-.2%27 width=%271.4%27 height=%271.4%27%3E%3CfeGaussianBlur stdDeviation=%278%27/%3E%3C/filter%3E%3Cmask id=%27m%27%3E%3Cpath d=%27M0 0h400v400H0z%27 fill=%27%23fff%27/%3E%3Ccircle cx=%27200%27 cy=%27201%27 r=%27189%27 fill=%27%23000%27 fill-opacity=%27.88%27 filter=%27url%28%23z%29%27/%3E%3C/mask%3E%3Cfilter id=%27k%27 x=%270%27 y=%270%27 width=%271%27 height=%271%27 color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.13 .16%27 numOctaves=%273%27 seed=%2711%27/%3E%3CfeDiffuseLighting surfaceScale=%271.25%27 lighting-color=%27%23fff%27 result=%27l%27%3E%3CfeDistantLight azimuth=%27240%27 elevation=%2748%27/%3E%3C/feDiffuseLighting%3E%3CfeComposite in=%27SourceGraphic%27 in2=%27l%27 operator=%27arithmetic%27 k1=%271.4%27/%3E%3C/filter%3E%3Cfilter id=%27y%27 x=%27-.2%27 y=%27-.2%27 width=%271.4%27 height=%271.4%27%3E%3CfeGaussianBlur stdDeviation=%273%27/%3E%3C/filter%3E%3ClinearGradient id=%27r%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%23b4b7ba%27 stop-opacity=%27.26%27/%3E%3Cstop offset=%27.5%27 stop-color=%27%23b4b7ba%27 stop-opacity=%27.12%27/%3E%3Cstop offset=%27.9%27 stop-color=%27%23b4b7ba%27 stop-opacity=%270%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27o%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%238d9196%27 stop-opacity=%27.5%27/%3E%3Cstop offset=%27.55%27 stop-color=%27%238d9196%27 stop-opacity=%27.2%27/%3E%3Cstop offset=%271%27 stop-color=%27%238d9196%27 stop-opacity=%27.05%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27n%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%27.15%27 stop-color=%27%23000%27 stop-opacity=%270%27/%3E%3Cstop offset=%27.6%27 stop-color=%27%23000%27 stop-opacity=%27.5%27/%3E%3Cstop offset=%271%27 stop-color=%27%23000%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%27M0 0h400v400H0z%27 fill=%27%230f0f10%27/%3E%3Cg filter=%27url%28%23k%29%27%3E%3Cellipse cx=%27105%27 cy=%27150%27 rx=%27120%27 ry=%27120%27 fill=%27url%28%23g%29%27 opacity=%270.17%27/%3E%3Cellipse cx=%27295%27 cy=%27155%27 rx=%27115%27 ry=%27125%27 fill=%27url%28%23g%29%27 opacity=%270.19%27/%3E%3Cellipse cx=%27140%27 cy=%27285%27 rx=%2790%27 ry=%2780%27 fill=%27url%28%23g%29%27 opacity=%270.12%27/%3E%3Cellipse cx=%27290%27 cy=%27290%27 rx=%2795%27 ry=%2785%27 fill=%27url%28%23g%29%27 opacity=%270.13%27/%3E%3Cellipse cx=%27200%27 cy=%2760%27 rx=%27150%27 ry=%2760%27 fill=%27url%28%23g%29%27 opacity=%270.14%27/%3E%3Cg mask=%27url%28%23m%29%27%3E%3Cellipse cx=%27-8%27 cy=%27165%27 rx=%2746%27 ry=%27215%27 fill=%27url%28%23g%29%27 opacity=%270.95%27/%3E%3Cellipse cx=%27195%27 cy=%27-8%27 rx=%27235%27 ry=%2744%27 fill=%27url%28%23g%29%27 opacity=%271%27/%3E%3Cellipse cx=%27405%27 cy=%27165%27 rx=%2726%27 ry=%27170%27 fill=%27url%28%23g%29%27 opacity=%270.6%27/%3E%3Cellipse cx=%27305%27 cy=%2745%27 rx=%2795%27 ry=%2720%27 fill=%27url%28%23g%29%27 opacity=%270.55%27 transform=%27rotate%2832 305 45%29%27/%3E%3Cellipse cx=%2760%27 cy=%2785%27 rx=%2780%27 ry=%2716%27 fill=%27url%28%23g%29%27 opacity=%270.4%27 transform=%27rotate%28-47 60 85%29%27/%3E%3Cellipse cx=%275%27 cy=%27330%27 rx=%2730%27 ry=%2760%27 fill=%27url%28%23g%29%27 opacity=%270.3%27/%3E%3Cellipse cx=%27395%27 cy=%27330%27 rx=%2724%27 ry=%2770%27 fill=%27url%28%23g%29%27 opacity=%270.25%27/%3E%3C/g%3E%3C/g%3E%3Cellipse cx=%27200%27 cy=%27185%27 rx=%2770%27 ry=%2780%27 fill=%27url%28%23d%29%27 opacity=%27.6%27/%3E%3Ccircle cx=%27200%27 cy=%27203%27 r=%27185%27 fill=%27none%27 stroke=%27%23000%27 stroke-opacity=%27.3%27 stroke-width=%276%27 filter=%27url%28%23y%29%27/%3E%3Ccircle cx=%27200%27 cy=%27201%27 r=%27191%27 fill=%27none%27 stroke=%27url%28%23r%29%27 stroke-opacity=%27.5%27 stroke-width=%274%27 filter=%27url%28%23y%29%27/%3E%3Cpath d=%27M0 0h400v400H0z%27 fill=%27url%28%23n%29%27/%3E%3Cpath d=%27M.5 .5h399v399H.5z%27 fill=%27none%27 stroke=%27url%28%23o%29%27/%3E%3C/svg%3E") center / cover;
+    box-shadow: 0 1vh 4vh rgba(0, 0, 0, 0.8);
   }
 
 
@@ -580,7 +550,7 @@ window.maakVerbinding = function () {
     <div id="cdVak" class="verborgen"><img id="cd" alt=""></div>
     <div id="voorkant">
       <img id="hoes" class="verborgen" alt="">
-      <div id="geenHoes" class="verborgen"><div id="plaat"><div id="etiket"></div></div></div>
+      <div id="geenHoes" class="verborgen"></div>
     </div>
   </div>
 
@@ -1420,6 +1390,9 @@ window.maakVerbinding = function () {
 
   // ==================== CD-ART ====================
 
+  // De plaat voor albums zonder eigen cd-plaatje. Getekend, dus zonder extra bestand.
+  var GETEKENDE_PLAAT = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Cdefs%3E%3CclipPath id=%27c%27%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2797.5%27/%3E%3C/clipPath%3E%3Cfilter id=%27z%27 x=%27-.5%27 y=%27-.5%27 width=%272%27 height=%272%27%3E%3CfeGaussianBlur stdDeviation=%276%27/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2799%27 fill=%27%230b0b0c%27/%3E%3Cg clip-path=%27url%28%23c%29%27%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2798%27 fill=%27%23141415%27/%3E%3Cpath d=%27M100 100L182 6L218 59ZM100 100L18 194L-18 141Z%27 fill=%27%23fff%27 opacity=%27.15%27 filter=%27url%28%23z%29%27/%3E%3C/g%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2750%27 fill=%27%23050506%27/%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2739.5%27 fill=%27none%27 stroke=%27%2326272a%27 stroke-width=%27.8%27/%3E%3Cpath d=%27M64 100a36 36 0 0 1 72 0z%27 fill=%27%23f0b429%27/%3E%3Cpath d=%27M64 100a36 36 0 0 0 72 0z%27 fill=%27%23d9822b%27/%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%273.2%27 fill=%27%23050506%27/%3E%3C/svg%3E';
+
   function verbergCd() {
     toon('cdVak', false);
     vind('pagina').classList.remove('metCd');
@@ -1442,6 +1415,7 @@ window.maakVerbinding = function () {
 
     if (!album || !album.item_id) {
       toonBron('Cd', null);
+      zetCdInBeeld(GETEKENDE_PLAAT);
       return;
     }
 
@@ -1464,7 +1438,7 @@ window.maakVerbinding = function () {
 
       }, function () {
         toonBron('Cd', null);
-        verbergCd();
+        if (getoondAlbum === sleutel) zetCdInBeeld(GETEKENDE_PLAAT);
 
       }, function (cd) {
         vulTestAan('MISLUKT, cd: ' + korteNaam(cd) + ' (' + cd.provider + ')');
@@ -2070,7 +2044,6 @@ window.maakVerbinding = function () {
     // Bij pauze staat de cd stil, net als een echte speler
     var magDraaien = CD_DRAAIT && wachtrij.state === 'playing';
     vind('cd').classList.toggle('draait', magDraaien);
-    vind('plaat').classList.toggle('draait', magDraaien);
 
     var item = wachtrij.current_item;
     var nummer = item.media_item || {};
