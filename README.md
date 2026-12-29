@@ -21,17 +21,13 @@ You need the plugin. The Android app is optional, and does nothing without the p
 
 ### 1. The plugin
 
-The plugin is not in the community catalog yet. Until then it only runs in the separate
-**Music Assistant DEV SERVER** app for Home Assistant, which is meant for testing:
+You need Music Assistant 2.12 or newer, or a beta of it.
 
-1. Install **Music Assistant DEV SERVER** in Home Assistant. Do not start it yet.
-2. Open its configuration, enter `discocandyproductions/music-screen` at **Provider repository**
-   and save.
-3. Stop your regular Music Assistant. Both use the same ports, so they cannot run together.
-4. Start the DEV SERVER. It has its own, empty library, so add your music and players there.
-5. Add the plugin **Music Screen** in the settings.
+1. Open the **Marketplace** in Music Assistant.
+2. Enable the **community catalog**, if you have not done that before.
+3. Search for **Music Screen** and add it.
 
-To go back, stop the DEV SERVER and start your regular Music Assistant again.
+Do you not see it yet? Choose **Check for updates** in the Marketplace.
 
 ### 2. The Android app, for tablet and TV (optional)
 
@@ -132,9 +128,35 @@ music file holds lyrics without times, Music Assistant uses those and does not l
 
 - Anyone on your home network can open the page and see what is playing. No login is needed.
 - The page is read-only: nobody can control or change anything with it.
-- Requests from outside your network are refused.
+- Requests from outside your network are refused. Behind a reverse proxy this depends on your
+  proxy, see below.
 - Casting goes through DashCast, a public Cast app of a third party. It is told the local address of
   the page.
+
+### Can Music Assistant be reached from the internet?
+
+Then check your reverse proxy. The plugin only sees that a visitor comes from outside if the proxy
+passes the visitor's address on in the `X-Forwarded-For` header. Plain nginx does not do that by
+itself. **Without that header, everyone on the internet counts as being on your home network, and
+`/screen` is open to them.** They can then see what is playing, but cannot control anything.
+
+The safest fix is to block the page in the proxy. It keeps working at home, on the local address.
+For nginx, inside the `server` block:
+
+```nginx
+location /screen {
+    return 403;
+}
+```
+
+Or pass the visitor's address on, in the `location` block that forwards to Music Assistant:
+
+```nginx
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+```
+
+To check it, open `/screen` on your public address with your phone on mobile data. You should get an
+error, not the page.
 
 ## Development
 

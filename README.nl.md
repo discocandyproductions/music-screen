@@ -19,17 +19,13 @@ Je hebt de plugin nodig. De Android-app is een extra, en werkt niet zonder de pl
 
 ### 1. De plugin
 
-De plugin staat nog niet in de catalogus van Music Assistant. Tot die tijd werkt hij alleen in de
-aparte app **Music Assistant DEV SERVER** voor Home Assistant. Die is bedoeld om te testen.
+Je hebt Music Assistant 2.12 of nieuwer nodig, of een beta daarvan.
 
-1. Installeer **Music Assistant DEV SERVER** in Home Assistant. Start hem nog niet.
-2. Open de configuratie, vul bij **Provider repository** `discocandyproductions/music-screen` in
-   en sla op.
-3. Stop je gewone Music Assistant. Ze gebruiken dezelfde poorten en kunnen niet samen draaien.
-4. Start de DEV SERVER. Die heeft een eigen, lege bibliotheek. Voeg daar je muziek en spelers toe.
-5. Voeg in de instellingen de plugin **Music Screen** toe.
+1. Open de **Marketplace** in Music Assistant.
+2. Schakel de **communitycatalogus** in, als je dat nog niet had gedaan.
+3. Zoek op **Music Screen** en voeg hem toe.
 
-Terug naar hoe het was? Stop de DEV SERVER en start je gewone Music Assistant weer.
+Zie je hem nog niet? Kies in de Marketplace **Controleren op updates**.
 
 ### 2. De Android-app, voor tablet en tv (extra)
 
@@ -158,9 +154,35 @@ op internet. Een `.lrc`-bestand naast het nummer lost dat op.
 
 - Iedereen op je thuisnetwerk kan de pagina openen en zien wat er speelt.
 - Niemand kan er iets mee bedienen of aanpassen. Je sleutel verlaat de server niet.
-- Verzoeken van buiten je netwerk worden geweigerd.
+- Verzoeken van buiten je netwerk worden geweigerd. Gebruik je een reverse proxy, dan hangt dat van
+  je proxy af. Zie hieronder.
 - Op de tv loopt de pagina via DashCast, een openbare Cast-app van iemand anders. Die krijgt
   alleen het lokale adres van de pagina te horen.
+
+### Is je Music Assistant vanaf internet te bereiken?
+
+Kijk dan je reverse proxy na. De plugin ziet alleen dat iemand van buiten komt als de proxy het adres
+van de bezoeker doorgeeft, in de kop `X-Forwarded-For`. Een gewone nginx doet dat niet vanzelf.
+**Zonder die kop telt iedereen op internet als iemand op je thuisnetwerk, en staat `/screen` voor
+iedereen open.** Ze zien dan wat er speelt, maar kunnen niets bedienen.
+
+Het veiligst is om de pagina in de proxy te blokkeren. Thuis blijft hij gewoon werken, op het lokale
+adres. Voor nginx, in het `server`-blok:
+
+```nginx
+location /screen {
+    return 403;
+}
+```
+
+Of geef het adres van de bezoeker door, in het `location`-blok dat naar Music Assistant verwijst:
+
+```nginx
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+```
+
+Controleren doe je met je telefoon op mobiele data: open `/screen` op je openbare adres. Je hoort dan
+een foutmelding te krijgen, niet de pagina.
 
 ## Zelf aanpassen
 
