@@ -15,7 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: app-${{ github.ref }}
+  # Met de hand gestart telt apart. Anders breekt een nieuwe wijziging in de code hem af.
+  group: app-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
