@@ -20,10 +20,13 @@ from urllib.parse import urlsplit
 from aiohttp import WSMsgType, web
 from music_assistant_models.enums import EventType, MediaType
 from music_assistant_models.errors import MusicAssistantError
+from music_assistant_models.media_items import Artist
 
 from music_assistant.controllers.webserver.helpers.api_output import api_output_context
 from music_assistant.controllers.webserver.helpers.auth_middleware import system_auth_context
 from music_assistant.helpers.json import json_dumps, json_loads
+
+from .fotos import zoek_genummerde_fotos
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -305,7 +308,13 @@ class Scherm:
                 gegevens["provider_instance_id_or_domain"],
             )
             item = await self.mass.music.get_item(MediaType(soort), item_id, bron)
-            return self.maak_klaar(item)
+            antwoord = self.maak_klaar(item)
+            if isinstance(item, Artist):
+                # Bij het antwoord zetten en niet bij het item zelf. Dat is van Music Assistant.
+                fotos = await zoek_genummerde_fotos(self.mass, item)
+                bekende_fotos = antwoord["metadata"].get("images") or []
+                antwoord["metadata"]["images"] = bekende_fotos + self.maak_klaar(fotos)
+            return antwoord
 
         if opdracht == "metadata/get_track_lyrics":
             nummer = gegevens["track"]

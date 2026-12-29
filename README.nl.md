@@ -87,7 +87,8 @@ Muziek/
   Naam van de artiest/
     logo.png             logo van de artiest, doorzichtig
     fanart.jpg           grote achtergrondfoto
-    landscape.jpg        tweede achtergrondfoto
+    fanart1.jpg          meer achtergrondfoto's: fanart1, fanart2, fanart3 ...
+    landscape.jpg        nog een achtergrondfoto
     artist.jpg           kleine artiestfoto
     artist.nfo           verhaal over de artiest
     Naam van het album/
@@ -110,9 +111,13 @@ dan blijft Kodi ook werken:
 |---|---|
 | `clearlogo.png` | `logo.png` |
 | `cdart.png` | `discart.png` |
-| `fanart1.jpg`, `fanart2.jpg` | niet gebruikt, alleen `fanart.jpg` |
 
-**Later een afbeelding toegevoegd?** Music Assistant merkt dat niet vanzelf. Open het menu van de
+**Meer achtergrondfoto's?** Het scherm toont er hooguit 8 per artiest, je eigen foto's eerst, en
+wisselt elke 20 seconden. Die tijd kun je aanpassen in de instellingen van de plugin. De genummerde
+foto's (vanaf versie 0.1.1) zoekt de plugin zelf op, in eigen mappen en op een NAS. Dat werkt ook
+als je ze later toevoegt.
+
+**Later een afbeelding toegevoegd?** Andere nieuwe afbeeldingen merkt Music Assistant niet vanzelf op. Open het menu van de
 artiest of het album en kies **Metadata bijwerken**.
 
 Dit werkt voor muziek in je eigen mappen of op een NAS. Bij streamingdiensten gebruikt Music

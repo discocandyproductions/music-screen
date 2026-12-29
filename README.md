@@ -62,7 +62,8 @@ Music/
   Artist name/
     logo.png             artist logo, transparent
     fanart.jpg           large background photo
-    landscape.jpg        second background photo
+    fanart1.jpg          more background photos: fanart1, fanart2, fanart3 ...
+    landscape.jpg        another background photo
     artist.jpg           small artist photo
     artist.nfo           story about the artist
     Album name/
@@ -85,9 +86,13 @@ keeps working:
 |---|---|
 | `clearlogo.png` | `logo.png` |
 | `cdart.png` | `discart.png` |
-| `fanart1.jpg`, `fanart2.jpg` | not used, only `fanart.jpg` |
 
-**Added an image later?** Music Assistant does not notice a new image by itself. Open the menu of the artist
+**Several background photos?** The screen shows up to 8 per artist, your own first, and changes
+them every 20 seconds. You can change that time in the settings of the plugin. The numbered photos
+(from version 0.1.1) are found by the plugin itself, in local folders and on a NAS, also when you
+add them later.
+
+**Added an image later?** Music Assistant does not notice other new images by itself. Open the menu of the artist
 or album and choose **Update metadata**.
 
 This works for music in your own folders or on a NAS. For streaming services, Music Assistant only

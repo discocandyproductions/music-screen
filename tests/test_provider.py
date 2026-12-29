@@ -170,6 +170,50 @@ async def test_trage_vraag_houdt_niets_op(
         assert (await verbinding.receive_json())["message_id"] == "traag"
 
 
+@pytest.mark.parametrize(
+    ("bestanden", "gevonden"),
+    [
+        (["fanart1.jpg", "fanart2.png"], ["fanart1.jpg", "fanart2.png"]),
+        # Sommige verzamelingen beginnen bij 2
+        (["fanart2.jpg", "fanart3.jpg"], ["fanart2.jpg", "fanart3.jpg"]),
+        (["fanart.jpg"], []),
+        # Na twee lege nummers houdt het zoeken op
+        (["fanart1.jpg", "fanart4.jpg"], ["fanart1.jpg"]),
+        (
+            [f"fanart{nummer}.jpg" for nummer in range(1, 21)],
+            [f"fanart{n}.jpg" for n in range(1, 9)],
+        ),
+    ],
+)
+async def test_genummerde_fanarts(
+    plugin: PluginProvider, bestanden: list[str], gevonden: list[str]
+) -> None:
+    """Genummerde foto's uit Kodi doen mee, en het zoeken houdt altijd op."""
+    fotos = sys.modules[f"{type(plugin).__module__.rpartition('.')[0]}.fotos"]
+
+    async def bestaat(pad: str) -> bool:
+        return pad.removeprefix("Artiest/") in bestanden
+
+    mass = SimpleNamespace(get_provider=lambda _bron: SimpleNamespace(exists=bestaat))
+    koppeling = SimpleNamespace(
+        provider_domain="filesystem_local", provider_instance="nas", item_id="Artiest"
+    )
+    artiest = SimpleNamespace(provider_mappings=[koppeling])
+    antwoord = await fotos.zoek_genummerde_fotos(mass, artiest)
+    assert [foto.path for foto in antwoord] == [f"Artiest/{naam}" for naam in gevonden]
+
+
+async def test_geen_fanarts_zoeken_in_de_cloud(plugin: PluginProvider) -> None:
+    """Bij een clouddienst zou elke controle een verzoek over internet zijn."""
+    fotos = sys.modules[f"{type(plugin).__module__.rpartition('.')[0]}.fotos"]
+    koppeling = SimpleNamespace(
+        provider_domain="filesystem_onedrive", provider_instance="wolk", item_id="Artiest"
+    )
+    artiest = SimpleNamespace(provider_mappings=[koppeling])
+    # Zonder mass: elke vraag aan de bron zou hier een fout geven
+    assert await fotos.zoek_genummerde_fotos(None, artiest) == []
+
+
 def _apparaat(kan: str) -> Any:
     """Maak een melding zoals een Google Cast-apparaat die op het netwerk zet."""
     return SimpleNamespace(
