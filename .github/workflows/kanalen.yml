@@ -1,0 +1,16 @@
+name: Kanalen
+on:
+  push:
+    branches: ["proef/kanalen"]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: ["2.11", "2.12", "beta", "nightly"]
+    uses: music-assistant/community-catalog/.github/workflows/check-provider.yml@main
+    with:
+      folder: music_screen
+      channel: ${{ matrix.channel }}
