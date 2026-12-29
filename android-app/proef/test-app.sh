@@ -49,6 +49,8 @@ grep -q '^OK (' "$RESULTAAT/tests.txt"
 # 2. Zonder Music Assistant in het netwerk
 adb shell settings put system screen_off_timeout 15000
 adb shell svc power stayon false
+# Android legt bij schermvullend eerst zelf iets uit, en die uitleg ligt over de app heen
+adb shell settings put secure immersive_mode_confirmations confirmed
 start_app
 sleep 12
 foto 1-niets-gevonden
@@ -99,13 +101,23 @@ start_app
 sleep 8
 foto 7-code-gevraagd
 
-# Zoek het invulvak op het scherm en tik erop, zoals iemand dat ook zou doen
-adb shell uiautomator dump /sdcard/beeld.xml || true
-adb shell cat /sdcard/beeld.xml > "$RESULTAAT/beeld.xml" || true
-VAK=$(grep -oE '<node[^>]*class="android.widget.EditText"[^>]*>' "$RESULTAAT/beeld.xml" \
-  | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ' || true)
+# Zoek het invulvak op het scherm en tik erop, zoals iemand dat ook zou doen. Android ziet pas wat
+# er in een webpagina staat nadat we er een keer naar hebben gevraagd, dus een paar keer proberen.
+VAK=""
+for _ in 1 2 3 4 5; do
+  adb shell uiautomator dump /sdcard/beeld.xml > /dev/null || true
+  adb shell cat /sdcard/beeld.xml > "$RESULTAAT/beeld.xml" || true
+  VAK=$(grep -oE '<node[^>]*class="android.widget.EditText"[^>]*>' "$RESULTAAT/beeld.xml" \
+    | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ' || true)
+  [ -n "$VAK" ] && break
+  sleep 3
+done
 echo "invulvak:   ${VAK:-niet gevonden}"
-grep -oE 'text="[^"]+"' "$RESULTAAT/beeld.xml" | head -10 || true
+if [ -z "$VAK" ]; then
+  grep -oE '(text|class|content-desc|visible-to-user)="[^"]+"' "$RESULTAAT/beeld.xml" | head -40
+  tail -5 resultaat/server.log
+  exit 1
+fi
 read -r LINKS BOVEN RECHTS ONDER <<< "$VAK"
 adb shell input tap $(((LINKS + RECHTS) / 2)) $(((BOVEN + ONDER) / 2))
 sleep 2
