@@ -99,8 +99,16 @@ start_app
 sleep 8
 foto 7-code-gevraagd
 
-# Het vak heeft bij een app niet vanzelf de cursor, dus eerst met Tab ernaartoe
-adb shell input keyevent KEYCODE_TAB
+# Zoek het invulvak op het scherm en tik erop, zoals iemand dat ook zou doen
+adb shell uiautomator dump /sdcard/beeld.xml || true
+adb shell cat /sdcard/beeld.xml > "$RESULTAAT/beeld.xml" || true
+VAK=$(grep -oE '<node[^>]*class="android.widget.EditText"[^>]*>' "$RESULTAAT/beeld.xml" \
+  | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ' || true)
+echo "invulvak:   ${VAK:-niet gevonden}"
+grep -oE 'text="[^"]+"' "$RESULTAAT/beeld.xml" | head -10 || true
+read -r LINKS BOVEN RECHTS ONDER <<< "$VAK"
+adb shell input tap $(((LINKS + RECHTS) / 2)) $(((BOVEN + ONDER) / 2))
+sleep 2
 adb shell input text "$(cat code.txt)"
 adb shell input keyevent KEYCODE_ENTER
 sleep 12
