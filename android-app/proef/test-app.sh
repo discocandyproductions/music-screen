@@ -89,6 +89,31 @@ start_app
 sleep 6
 foto 6-geen-plugin
 
+# 8. Met de geheime code aan. De proefserver zet hem aan zodra dit bestand bestaat.
+rm -f code.txt
+touch code.txt
+for _ in $(seq 30); do [ -s code.txt ] && break; sleep 1; done
+sleep 5
+zet_adres "http://10.0.2.2:$POORT"
+start_app
+sleep 8
+foto 7-code-gevraagd
+
+# Het vak heeft bij een app niet vanzelf de cursor, dus eerst met Tab ernaartoe
+adb shell input keyevent KEYCODE_TAB
+adb shell input text "$(cat code.txt)"
+adb shell input keyevent KEYCODE_ENTER
+sleep 12
+foto 8-code-ingevuld
+
+# De app hoort de code te bewaren, zodat je hem maar een keer hoeft in te vullen
+adb shell run-as "$APP" cat shared_prefs/muziekscherm.xml | tee "$RESULTAAT/bewaard.txt"
+grep -q 'name="code"' "$RESULTAAT/bewaard.txt"
+adb shell am force-stop "$APP"
+start_app
+sleep 12
+foto 9-opnieuw-geopend
+
 grep -q 'app open:   mWakefulness=Awake' "$RESULTAAT/scherm.txt"
 
 # Een app die crasht en vanzelf herstart kan er op de beelden goed uitzien

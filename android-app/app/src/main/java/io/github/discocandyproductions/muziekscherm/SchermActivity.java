@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -38,6 +40,7 @@ public final class SchermActivity extends Activity {
 
     private static final String INSTELLINGEN = "muziekscherm";
     private static final String BEWAARD_ADRES = "adres";
+    private static final String BEWAARDE_CODE = "code";
     private static final String PAGINA = "/screen";
 
     private static final long OPNIEUW_PROBEREN_NA = 10_000;
@@ -57,6 +60,9 @@ public final class SchermActivity extends Activity {
     /** Het adres dat nu wordt getoond of geprobeerd. Null zolang er nog geen is. */
     private String adres;
     private boolean ladenMislukt;
+
+    /** Waar als de plugin nu om de geheime code vraagt, in plaats van de muziek te tonen. */
+    private boolean codeGevraagd;
     private AlertDialog venster;
 
     @Override
@@ -226,7 +232,11 @@ public final class SchermActivity extends Activity {
 
     private void laadPagina() {
         ladenMislukt = false;
-        pagina.loadUrl(adres + PAGINA);
+
+        Uri.Builder volledig = Uri.parse(adres + PAGINA).buildUpon();
+        String code = instellingen.getString(BEWAARDE_CODE, null);
+        if (code != null) volledig.appendQueryParameter("code", code);
+        pagina.loadUrl(volledig.build().toString());
     }
 
     private void meldMislukt(int titel, int uitleg) {
@@ -263,10 +273,21 @@ public final class SchermActivity extends Activity {
     private final class Paginabewaker extends WebViewClient {
 
         @Override
+        public void onPageStarted(WebView scherm, String url, Bitmap pictogram) {
+            codeGevraagd = false;
+        }
+
+        @Override
         public void onPageFinished(WebView scherm, String url) {
             // Bij een fout meldt Android ook "klaar". Dan moet de uitleg blijven staan.
             if (ladenMislukt || adres == null || !url.startsWith(adres)) return;
             zoeker.stop();
+
+            // Een code die werkt bewaren, dan hoef je hem maar een keer in te vullen
+            String code = Uri.parse(url).getQueryParameter("code");
+            if (!codeGevraagd && code != null) {
+                instellingen.edit().putString(BEWAARDE_CODE, code).apply();
+            }
             toonPagina();
         }
 
@@ -281,6 +302,12 @@ public final class SchermActivity extends Activity {
         public void onReceivedHttpError(
                 WebView scherm, WebResourceRequest verzoek, WebResourceResponse antwoord) {
             if (!verzoek.isForMainFrame()) return;
+
+            // 401 betekent: vul de code in. De plugin stuurt daar zelf een scherm voor mee.
+            if (antwoord.getStatusCode() == 401) {
+                codeGevraagd = true;
+                return;
+            }
 
             // 404 betekent: Music Assistant is er wel, maar kent deze pagina niet
             if (antwoord.getStatusCode() == 404) {

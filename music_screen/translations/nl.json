@@ -28,6 +28,13 @@
     "photo_seconds": {
       "label": "Seconden per artiestfoto",
       "description": "Bij 0 blijft dezelfde foto staan."
+    },
+    "use_code": {
+      "label": "Een geheime code gebruiken",
+      "description": "Zet een code in het adres. Alleen een scherm met die code kan de pagina dan openen. Gebruik dit als Music Assistant vanaf internet te bereiken is. Sla op en open deze instellingen opnieuw, dan zie je het nieuwe adres. Met uit en weer aan krijg je een nieuwe code. De Android-app heeft hiervoor versie 0.1.2 of nieuwer nodig."
+    },
+    "code": {
+      "label": "Code"
     }
   }
 }

@@ -26,6 +26,7 @@ from music_assistant.controllers.webserver.helpers.api_output import api_output_
 from music_assistant.controllers.webserver.helpers.auth_middleware import system_auth_context
 from music_assistant.helpers.json import json_dumps, json_loads
 
+from .code import is_goede_code
 from .fotos import zoek_genummerde_fotos
 
 if TYPE_CHECKING:
@@ -38,6 +39,9 @@ if TYPE_CHECKING:
 
 PAGINA_ADRES = "/screen"
 VERBINDING_ADRES = "/screen/ws"
+
+# Hiermee weet een open pagina dat hij de code moet vragen. Staat ook in scripts/bouw_pagina.py.
+SLUITCODE_ZONDER_CODE = 4401
 
 # Op deze plek in de pagina zet de plugin de instellingen
 PLEK_VOOR_INSTELLINGEN = "/*INSTELLINGEN*/{}"
@@ -348,11 +352,13 @@ class Muziekpagina:
         self.schermen: set[Scherm] = set()
         self._opruimen: list[Callable[[], None]] = []
         self._html = ""
+        self._html_code = ""
 
     async def start(self) -> None:
         """Maak de pagina bereikbaar en luister mee met Music Assistant."""
-        bestand = Path(__file__).with_name("pagina.html")
-        self._html = await asyncio.to_thread(bestand.read_text, encoding="utf-8")
+        map_ = Path(__file__).parent
+        self._html = await asyncio.to_thread((map_ / "pagina.html").read_text, encoding="utf-8")
+        self._html_code = await asyncio.to_thread((map_ / "code.html").read_text, encoding="utf-8")
 
         webserver = self.mass.webserver
         self._opruimen = [
@@ -369,7 +375,8 @@ class Muziekpagina:
                 ),
             ),
         ]
-        self.logger.info("The music page is at %s", self.plugin.paginaadres)
+        # Zonder de code, want een logboek deel je makkelijk met anderen
+        self.logger.info("The music page is at %s", self.plugin.paginaadres.partition("?")[0])
 
     async def stop(self) -> None:
         """Haal de pagina weg en sluit alle schermen."""
@@ -380,16 +387,28 @@ class Muziekpagina:
         for scherm in list(self.schermen):
             await scherm.sluit()
 
+    def _mag_kijken(self, verzoek: web.Request) -> bool:
+        """Kijk of de code klopt. Zonder code in de instellingen mag iedereen in huis kijken."""
+        code = self.plugin.code
+        return not code or is_goede_code(verzoek.query.get("code", ""), code)
+
     async def _geef_pagina(self, verzoek: web.Request) -> web.Response:
         """Stuur de pagina naar een browser."""
         if not is_thuisnetwerk(verzoek):
             return web.Response(status=403, text="Only available on your home network.")
+        if not self._mag_kijken(verzoek):
+            return self._antwoord(self._html_code, status=401)
 
         # Een '<' in een instelling mag de pagina nooit kunnen veranderen
         instellingen = json.dumps(self.plugin.pagina_instellingen).replace("<", "\\u003c")
+        return self._antwoord(self._html.replace(PLEK_VOOR_INSTELLINGEN, instellingen, 1))
 
+    @staticmethod
+    def _antwoord(html: str, status: int = 200) -> web.Response:
+        """Maak een antwoord dat een browser niet bewaart en niet doorvertelt."""
         return web.Response(
-            text=self._html.replace(PLEK_VOOR_INSTELLINGEN, instellingen, 1),
+            text=html,
+            status=status,
             content_type="text/html",
             headers={
                 # Niet bewaren, zodat een nieuwe instelling meteen werkt na verversen
@@ -405,6 +424,13 @@ class Muziekpagina:
             return web.Response(status=403)
         if len(self.schermen) >= MAXIMUM_SCHERMEN:
             return web.Response(status=503)
+
+        # De code is aangezet terwijl deze pagina open stond. Laat hem dan opnieuw laden.
+        if not self._mag_kijken(verzoek):
+            weigering = web.WebSocketResponse()
+            await weigering.prepare(verzoek)
+            await weigering.close(code=SLUITCODE_ZONDER_CODE)
+            return weigering
 
         speler_id = verzoek.query.get("player") or self.plugin.gekozen_speler
         scherm = Scherm(self.plugin, speler_id)

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Screen</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0b0e13;
+    color: #f2f4f7;
+    font-family: sans-serif;
+    text-align: center;
+  }
+
+  form   { padding: 24px; max-width: 420px; }
+  p      { color: #a7b0bd; line-height: 1.5; }
+
+  input, button {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    border: 2px solid #3a4250;
+    border-radius: 8px;
+    font-size: 20px;
+  }
+
+  input  { background: #171c24; color: #f2f4f7; text-align: center; }
+  button { background: #2f6fde; color: #ffffff; }
+
+  /* Op een tv zie je zo waar je bent met de afstandsbediening */
+  input:focus, button:focus { outline: 3px solid #ffffff; }
+</style>
+</head>
+<body>
+
+<form id="formulier" method="get" action="/screen">
+  <h1 id="titel">Enter the code</h1>
+  <p id="uitleg">You find the code in Music Assistant, in the settings of Music Screen. It is the
+    last part of the address.</p>
+  <input id="code" name="code" required autocomplete="off" autocapitalize="none" spellcheck="false">
+  <button id="knop" type="submit">Open</button>
+</form>
+
+<script>
+(function () {
+  'use strict';
+
+  var ingevuld = new URLSearchParams(window.location.search);
+  var isNederlands = /^nl/i.test(navigator.language || '');
+
+  function zetTekst(plek, engels, nederlands) {
+    document.getElementById(plek).textContent = isNederlands ? nederlands : engels;
+  }
+
+  if (isNederlands) document.documentElement.lang = 'nl';
+
+  if (ingevuld.get('code')) {
+    zetTekst('titel', 'This code is not correct', 'Deze code klopt niet');
+  } else {
+    zetTekst('titel', 'Enter the code', 'Vul de code in');
+  }
+
+  zetTekst('uitleg',
+    'You find the code in Music Assistant, in the settings of Music Screen. ' +
+      'It is the last part of the address.',
+    'Je vindt de code in Music Assistant, bij de instellingen van Music Screen. ' +
+      'Het is het laatste stuk van het adres.');
+
+  // Een tv volgt een vaste speler. Die keuze staat in het adres en moet bewaard blijven.
+  if (ingevuld.get('player')) {
+    var speler = document.createElement('input');
+    speler.type = 'hidden';
+    speler.name = 'player';
+    speler.value = ingevuld.get('player');
+    document.getElementById('formulier').appendChild(speler);
+  }
+})();
+</script>
+
+</body>
+</html>

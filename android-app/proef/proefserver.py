@@ -13,11 +13,15 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from PIL import Image, ImageDraw, ImageFont
 
 import music_assistant.providers
 from music_assistant.testing import full_mass_context
+
+if TYPE_CHECKING:
+    from music_assistant.mass import MusicAssistant
 
 PROJECT = Path(__file__).parents[2]
 AANTAL_REGELS = 100
@@ -84,6 +88,20 @@ def maak_speler(map_: Path) -> None:
         bestand.write_text(tekst.replace("_demo_player_provider", "demo_player"), encoding="utf-8")
 
 
+async def wacht_op_code(mass: MusicAssistant, vraagbestand: Path) -> None:
+    """Zet de geheime code aan zodra de proef daar met een bestand om vraagt."""
+    while not vraagbestand.exists():  # noqa: ASYNC110
+        await asyncio.sleep(1)
+
+    plugin = next(p for p in mass.providers if p.domain == "music_screen")
+    await mass.config.save_provider_config("music_screen", {"use_code": True}, plugin.instance_id)
+
+    naam = plugin.instance_id
+    while not (code := mass.config.get_raw_provider_config_value(naam, "code", "")):  # noqa: ASYNC110
+        await asyncio.sleep(0.5)
+    vraagbestand.write_text(str(code), encoding="utf-8")
+
+
 async def draai(adresbestand: Path) -> None:
     """Start de server, speel het nummer en blijf draaien tot de test klaar is."""
     werkmap = Path(tempfile.mkdtemp())
@@ -111,6 +129,10 @@ async def draai(adresbestand: Path) -> None:
 
         # Pas als alles klaar is het adres opschrijven. Daar wacht de test op.
         adresbestand.write_text(mass.webserver.internal_base_url, encoding="utf-8")
+
+        # De taak vasthouden, anders kan Python hem halverwege opruimen
+        code_taak = asyncio.create_task(wacht_op_code(mass, adresbestand.with_name("code.txt")))
+        code_taak.add_done_callback(lambda taak: taak.result())
 
         while True:
             await mass.player_queues.play_media(speler.player_id, nummers[0])

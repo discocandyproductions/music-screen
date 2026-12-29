@@ -166,7 +166,16 @@ van de bezoeker doorgeeft, in de kop `X-Forwarded-For`. Een gewone nginx doet da
 **Zonder die kop telt iedereen op internet als iemand op je thuisnetwerk, en staat `/screen` voor
 iedereen open.** Ze zien dan wat er speelt, maar kunnen niets bedienen.
 
-Het veiligst is om de pagina in de proxy te blokkeren. Thuis blijft hij gewoon werken, op het lokale
+**Gebruik een geheime code** (vanaf versie 0.1.2). Zet **Een geheime code gebruiken** aan in de
+instellingen van de plugin en sla op. Het adres eindigt dan op een code, en zonder die code kan
+niemand de pagina openen:
+
+- Open de instellingen opnieuw om het nieuwe adres te zien, en gebruik dat in een browser.
+- De Android-app vraagt één keer om de code. Daarvoor heb je versie 0.1.2 van de app of nieuwer nodig.
+- Een tv die je met het tv-icoon kiest, krijgt de code vanzelf. DashCast ziet hem dan ook.
+- Is de code uitgelekt? Zet hem uit, sla op, en zet hem weer aan. Je krijgt dan een nieuwe.
+
+Je kunt de pagina ook in de proxy blokkeren. Thuis blijft hij gewoon werken, op het lokale
 adres. Voor nginx, in het `server`-blok:
 
 ```nginx

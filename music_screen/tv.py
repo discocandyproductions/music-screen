@@ -11,7 +11,6 @@ import asyncio
 import time
 from contextlib import suppress
 from typing import TYPE_CHECKING, Any
-from urllib.parse import urlencode
 from uuid import UUID
 
 import pychromecast
@@ -193,9 +192,7 @@ class Televisies:
 
     async def _toon(self, televisie: Televisie, speler_id: str | None) -> None:
         """Open de pagina op de tv, voor de speler die de gebruiker bekeek."""
-        pagina = self.plugin.paginaadres
-        if speler_id:
-            pagina += "?" + urlencode({"player": speler_id})
+        pagina = self.plugin.maak_paginaadres(speler_id)
 
         try:
             await asyncio.to_thread(televisie.toon, pagina)

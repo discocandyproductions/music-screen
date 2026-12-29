@@ -28,6 +28,22 @@ VASTE_INSTELLINGEN = {
 KEUZES = ["SONGTEKST_TONEN", "WOORDEN_BEWEGEN", "CD_DRAAIT", "FOTO_WISSELT_NA"]
 
 
+# Praat met de plugin. Klopt de code in het adres niet meer, dan sluit de plugin met nummer 4401.
+# De pagina laadt dan opnieuw en vraagt om de code, in plaats van stil te blijven staan.
+VERBINDING_MAKEN = """<script>
+window.maakVerbinding = function () {
+  var begin = window.location.origin.replace(/^http/, 'ws');
+  var verbinding = new WebSocket(begin + '/screen/ws' + window.location.search);
+
+  verbinding.addEventListener('close', function (melding) {
+    if (melding.code === 4401) window.location.reload();
+  });
+  return verbinding;
+};
+</script>
+"""
+
+
 def vervang_een_keer(tekst: str, oud: str, nieuw: str) -> str:
     """Vervang tekst, en stop als de bron is veranderd en het dus niet meer past."""
     if tekst.count(oud) != 1:
@@ -63,8 +79,7 @@ def bouw() -> str:
     tekst = vervang_een_keer(
         tekst,
         "new WebSocket('ws://' + MUSIC_ASSISTANT_ADRES + '/ws')",
-        "new WebSocket(window.location.origin.replace(/^http/, 'ws') + "
-        "'/screen/ws' + window.location.search)",
+        "window.maakVerbinding()",
     )
     tekst = tekst.replace("'http://' + MUSIC_ASSISTANT_ADRES", "window.location.origin")
 
@@ -82,7 +97,7 @@ def bouw() -> str:
         '<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         "<title>Music Screen</title>\n"
-        "<script>window.MUZIEKSCHERM = /*INSTELLINGEN*/{};</script>\n",
+        "<script>window.MUZIEKSCHERM = /*INSTELLINGEN*/{};</script>\n" + VERBINDING_MAKEN,
     )
 
     extra = (PROJECT / "bron" / "extra-voor-schermen.html").read_text(encoding="utf-8")

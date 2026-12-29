@@ -28,6 +28,13 @@
     "photo_seconds": {
       "label": "Seconds per artist photo",
       "description": "0 keeps the same photo."
+    },
+    "use_code": {
+      "label": "Ask for a secret code",
+      "description": "Puts a code in the address, so only screens with that code can open the page. Use this when Music Assistant can be reached from the internet. Save, then open these settings again to see the new address. Turn it off and on again for a new code. The Android app needs version 0.1.2 or newer."
+    },
+    "code": {
+      "label": "Code"
     }
   }
 }

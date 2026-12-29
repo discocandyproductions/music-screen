@@ -296,3 +296,63 @@ def test_schermteksten_zijn_compleet() -> None:
     assert {"nl", "en"} <= talen.keys()
     assert talen["en"]
     assert all(teksten == talen["en"] for teksten in talen.values())
+
+
+async def _zet_code(mass: MusicAssistant, plugin: PluginProvider, aan: bool) -> Any:
+    """Zet de code aan of uit zoals een gebruiker dat doet, en geef de herladen plugin."""
+    await mass.config.save_provider_config(DOMAIN, {"use_code": aan}, plugin.instance_id)
+    verwacht = 401 if aan else 200
+    async with asyncio.timeout(10), aiohttp.ClientSession() as browser:
+        while (await browser.get(f"{_server(mass)}/screen")).status != verwacht:  # noqa: ASYNC110
+            await asyncio.sleep(0.05)
+    return mass.get_provider(plugin.instance_id)
+
+
+async def test_geheime_code(mass: MusicAssistant, plugin: PluginProvider) -> None:
+    """Met de code aan komt alleen wie de code heeft bij de pagina en de verbinding."""
+    met_code = await _zet_code(mass, plugin, aan=True)
+    code = met_code.code
+    pagina = f"{_server(mass)}/screen"
+    assert met_code.paginaadres.endswith(f"/screen?code={code}")
+    assert met_code.maak_paginaadres("a b").endswith(f"/screen?player=a+b&code={code}")
+
+    async with aiohttp.ClientSession() as browser:
+        for fout in ("", "?code=", "?code=fout", "?code=é"):
+            antwoord = await browser.get(pagina + fout)
+            tekst = await antwoord.text()
+            assert antwoord.status == 401
+            assert code not in tekst
+            assert "MUZIEKSCHERM" not in tekst
+
+            verbinding = await browser.ws_connect(
+                f"{pagina}/ws{fout}", origin=_server(mass), autoclose=False
+            )
+            await verbinding.receive(timeout=5)
+            assert verbinding.close_code == 4401
+
+        # Hoofdletters en een vergeten streepje maken niet uit
+        for goed in (code, code.replace("-", "").upper()):
+            assert (await browser.get(f"{pagina}?code={goed}")).status == 200
+
+        async with browser.ws_connect(
+            f"{pagina}/ws?code={code}", origin=_server(mass)
+        ) as verbinding:
+            assert "result" in await _vraag(verbinding, "time")
+
+        # De code vervangt de controle op het thuisnetwerk niet
+        van_buiten = await browser.get(
+            f"{pagina}?code={code}", headers={"X-Forwarded-For": "8.8.8.8"}
+        )
+        assert van_buiten.status == 403
+
+
+async def test_code_blijft_en_vernieuwt(mass: MusicAssistant, plugin: PluginProvider) -> None:
+    """Een andere instelling laat de code staan. Uit en weer aan geeft een nieuwe."""
+    eerste = (await _zet_code(mass, plugin, aan=True)).code
+    await mass.config.save_provider_config(DOMAIN, {"spinning_cd": False}, plugin.instance_id)
+    await asyncio.sleep(1)
+    assert (await _zet_code(mass, plugin, aan=True)).code == eerste
+
+    zonder = await _zet_code(mass, plugin, aan=False)
+    assert zonder.paginaadres.endswith("/screen")
+    assert (await _zet_code(mass, plugin, aan=True)).code != eerste

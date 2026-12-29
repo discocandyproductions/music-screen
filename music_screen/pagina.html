@@ -3,6 +3,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Music Screen</title>
 <script>window.MUZIEKSCHERM = /*INSTELLINGEN*/{};</script>
+<script>
+window.maakVerbinding = function () {
+  var begin = window.location.origin.replace(/^http/, 'ws');
+  var verbinding = new WebSocket(begin + '/screen/ws' + window.location.search);
+
+  verbinding.addEventListener('close', function (melding) {
+    if (melding.code === 4401) window.location.reload();
+  });
+  return verbinding;
+};
+</script>
 <!--
   MUZIEKPAGINA IN KODI-STIJL (zoals Aeon Tajo)
   Toont: wisselende artiestfoto's, songtekst, hoes met de cd ernaast,
@@ -2239,7 +2250,7 @@
 
     openVragen = {};
     laatsteBericht = Date.now();
-    verbinding = new WebSocket(window.location.origin.replace(/^http/, 'ws') + '/screen/ws' + window.location.search);
+    verbinding = window.maakVerbinding();
 
     verbinding.onopen = function () {
       vraag('time', {}, function () {

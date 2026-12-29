@@ -140,7 +140,15 @@ passes the visitor's address on in the `X-Forwarded-For` header. Plain nginx doe
 itself. **Without that header, everyone on the internet counts as being on your home network, and
 `/screen` is open to them.** They can then see what is playing, but cannot control anything.
 
-The safest fix is to block the page in the proxy. It keeps working at home, on the local address.
+**Use a secret code** (from version 0.1.2). Turn on **Ask for a secret code** in the settings of the
+plugin and save. The address then ends in a code, and without it nobody can open the page:
+
+- Open the settings again to see the new address, and use that one in a browser.
+- The Android app asks for the code once. It needs app version 0.1.2 or newer.
+- A Cast TV you pick with the TV icon gets the code by itself. DashCast then sees it too.
+- Did the code leak? Turn it off, save, and turn it on again for a new one.
+
+You can also block the page in the proxy. It keeps working at home, on the local address.
 For nginx, inside the `server` block:
 
 ```nginx
