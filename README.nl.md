@@ -38,6 +38,10 @@ Voor een tv stuur je hetzelfde bestand door, bijvoorbeeld met de app **Send file
 
 ## Gebruiken
 
+Deze video laat het zien, met Engelse tekst in beeld:
+
+https://github.com/user-attachments/assets/5812a6d5-0a55-4b73-a7b4-8b652e790adb
+
 Installeer eerst de plugin. Kies daarna **één** manier. Welk scherm heb je?
 
 | Jouw scherm | Wat je gebruikt |

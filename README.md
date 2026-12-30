@@ -40,6 +40,8 @@ For a TV, send the same file to it with an app such as **Send files to TV**.
 
 ## Showing the screen
 
+https://github.com/user-attachments/assets/5812a6d5-0a55-4b73-a7b4-8b652e790adb
+
 Install the plugin first. Then pick **one** way. Which screen do you have?
 
 | Your screen | What you use |
