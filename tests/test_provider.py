@@ -84,6 +84,22 @@ async def test_niet_via_internet(
         assert antwoord.status == 403
 
 
+async def test_icoon_voor_de_ipad(mass: MusicAssistant, plugin: PluginProvider) -> None:
+    """De pagina wijst naar een icoon dat bestaat, en dat blijft net als de pagina in huis."""
+    icoon = f"{_server(mass)}/screen/icon.png"
+    async with aiohttp.ClientSession() as browser:
+        pagina = await (await browser.get(f"{_server(mass)}/screen")).text()
+        assert 'rel="apple-touch-icon" href="/screen/icon.png"' in pagina
+
+        antwoord = await browser.get(icoon)
+        assert antwoord.status == 200
+        assert antwoord.content_type == "image/png"
+        assert (await antwoord.read()).startswith(b"\x89PNG")
+
+        van_buiten = await browser.get(icoon, headers={"X-Forwarded-For": "8.8.8.8"})
+        assert van_buiten.status == 403
+
+
 async def test_andere_website_kijkt_niet_mee(mass: MusicAssistant, plugin: PluginProvider) -> None:
     """Een vreemde website in je browser kan de verbinding niet gebruiken."""
     async with aiohttp.ClientSession() as browser:

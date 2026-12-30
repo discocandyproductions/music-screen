@@ -40,6 +40,7 @@ if TYPE_CHECKING:
 
 PAGINA_ADRES = "/screen"
 VERBINDING_ADRES = "/screen/ws"
+ICOON_ADRES = "/screen/icon.png"
 
 # Hiermee weet een open pagina dat hij opnieuw moet laden. Staat ook in scripts/bouw_pagina.py.
 SLUITCODE_OPNIEUW_LADEN = 4401
@@ -355,6 +356,7 @@ class Muziekpagina:
         self._html = ""
         self._versie = ""
         self._html_code = ""
+        self._icoon = b""
 
     async def start(self) -> None:
         """Maak de pagina bereikbaar en luister mee met Music Assistant."""
@@ -364,11 +366,13 @@ class Muziekpagina:
         # Een korte vingerafdruk van de pagina. Die verandert vanzelf bij elke nieuwe versie.
         self._versie = hashlib.sha256(self._html.encode()).hexdigest()[:12]
         self._html_code = await asyncio.to_thread((map_ / "code.html").read_text, encoding="utf-8")
+        self._icoon = await asyncio.to_thread((map_ / "icon-ipad.png").read_bytes)
 
         webserver = self.mass.webserver
         self._opruimen = [
             webserver.register_dynamic_route(PAGINA_ADRES, self._geef_pagina, "GET"),
             webserver.register_dynamic_route(VERBINDING_ADRES, self._verbind_scherm, "GET"),
+            webserver.register_dynamic_route(ICOON_ADRES, self._geef_icoon, "GET"),
             self.mass.subscribe(
                 self._verwerk_gebeurtenis,
                 (
@@ -408,6 +412,16 @@ class Muziekpagina:
         keuzes = {**self.plugin.pagina_instellingen, "VERSIE": self._versie}
         instellingen = json.dumps(keuzes).replace("<", "\\u003c")
         return self._antwoord(self._html.replace(PLEK_VOOR_INSTELLINGEN, instellingen, 1))
+
+    async def _geef_icoon(self, verzoek: web.Request) -> web.Response:
+        """
+        Stuur het icoon voor het beginscherm van een iPad.
+
+        Er is geen code voor nodig: het is alleen een plaatje, zonder iets over je muziek.
+        """
+        if not is_thuisnetwerk(verzoek):
+            return web.Response(status=403)
+        return web.Response(body=self._icoon, content_type="image/png")
 
     @staticmethod
     def _antwoord(html: str, status: int = 200) -> web.Response:

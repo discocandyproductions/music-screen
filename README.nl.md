@@ -46,7 +46,8 @@ Installeer eerst de plugin. Kies daarna **één** manier. Welk scherm heb je?
 
 | Jouw scherm | Wat je gebruikt |
 | --- | --- |
-| Tablet of Android TV | [De app](#tablet-of-android-tv-de-app) |
+| Android-tablet of Android TV | [De app](#android-tablet-of-android-tv-de-app) |
+| iPad | [Het beginscherm](#ipad-het-beginscherm) |
 | Tv met Google Cast | [De tv-knop](#tv-met-google-cast-de-tv-knop) |
 | Computer of iets anders | [De browser](#computer-of-iets-anders-de-browser) |
 
@@ -61,7 +62,7 @@ Op de tv hoef je niets te installeren.
 
 Stoppen doe je in hetzelfde menu. Start je een andere app op de tv, dan stopt het vanzelf.
 
-### Tablet of Android TV: de app
+### Android-tablet of Android TV: de app
 
 1. Installeer de [Android-app](#2-de-android-app-voor-tablet-en-tv-extra).
 2. Open **Music Screen**.
@@ -78,6 +79,22 @@ De app toont de pagina van de plugin. Die moet dus wel geïnstalleerd zijn.
 
 Met de terugknop open je een klein menu. Daar kun je opnieuw zoeken, zelf een adres invullen of de
 app sluiten.
+
+### iPad: het beginscherm
+
+Er is geen app voor de iPad, en die heb je ook niet nodig.
+
+1. Open in Music Assistant **Instellingen**, dan **Plugins**, dan **Music Screen**.
+2. Onder **Opties** staat een adres. Het eindigt op `/screen`. Open dat in **Safari** op de iPad,
+   thuis op hetzelfde netwerk.
+3. Tik op de **deelknop** en kies **Zet op beginscherm**.
+4. Open **Music Screen** vanaf het beginscherm. Nu opent hij zonder de balken van Safari.
+
+**Het scherm aanhouden:** open op de iPad **Instellingen**, dan **Scherm en helderheid**, dan
+**Automatisch slot**, en kies **Nooit**. Dat geldt voor de hele iPad, niet alleen voor Music Screen.
+Is de keuze grijs? Zet dan eerst de energiebesparingsmodus uit.
+
+Dit is nog niet op een echte iPad getest. Heb jij het geprobeerd? Laat dan weten hoe het ging.
 
 ### Computer of iets anders: de browser
 

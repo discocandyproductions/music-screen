@@ -46,15 +46,32 @@ Install the plugin first. Then pick **one** way. Which screen do you have?
 
 | Your screen | What you use |
 | --- | --- |
-| Tablet or Android TV | [The app](#tablet-or-android-tv-the-app) |
+| Android tablet or Android TV | [The app](#android-tablet-or-android-tv-the-app) |
+| iPad | [The home screen](#ipad-the-home-screen) |
 | TV with Google Cast | [The TV button](#tv-with-google-cast-the-tv-button) |
 | Computer or anything else | [The browser](#computer-or-anything-else-the-browser) |
 
-### Tablet or Android TV: the app
+### Android tablet or Android TV: the app
 
 1. Install the [Android app](#2-the-android-app-for-tablet-and-tv-optional).
 2. Open **Music Screen**.
 3. Wait a few seconds. The app finds Music Assistant by itself and keeps the screen on.
+
+### iPad: the home screen
+
+There is no app for the iPad, and you do not need one.
+
+1. In Music Assistant, open **Settings**, then **Plugins**, then **Music Screen**.
+2. Under **Options** you see an address. It ends in `/screen`. Open it in **Safari** on the iPad, at
+   home on the same network.
+3. Tap the **Share** button and choose **Add to Home Screen**.
+4. Open **Music Screen** from the home screen. It now opens without the bars of Safari.
+
+**Keep the screen on:** on the iPad, open **Settings**, then **Display & Brightness**, then
+**Auto-Lock**, and choose **Never**. This counts for the whole iPad, not only for Music Screen. Is the
+choice greyed out? Turn off Low Power Mode first.
+
+This has not been tested on a real iPad yet. Did you try it? Please tell us how it went.
 
 ### TV with Google Cast: the TV button
 

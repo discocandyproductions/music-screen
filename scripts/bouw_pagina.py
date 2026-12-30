@@ -47,6 +47,15 @@ window.maakVerbinding = function () {
 """
 
 
+# Voor de iPad, als iemand de pagina op het beginscherm zet: een eigen icoon, en openen zonder
+# de balken van Safari. Vanaf iPadOS 26 gaat dat laatste vanzelf, oudere versies vragen erom.
+# Andere apparaten slaan deze regels over en halen het icoon niet op.
+VOOR_DE_IPAD = """<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="/screen/icon.png">
+"""
+
+
 def vervang_een_keer(tekst: str, oud: str, nieuw: str) -> str:
     """Vervang tekst, en stop als de bron is veranderd en het dus niet meer past."""
     if tekst.count(oud) != 1:
@@ -100,7 +109,9 @@ def bouw() -> str:
         '<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         "<title>Music Screen</title>\n"
-        "<script>window.MUZIEKSCHERM = /*INSTELLINGEN*/{};</script>\n" + VERBINDING_MAKEN,
+        + VOOR_DE_IPAD
+        + "<script>window.MUZIEKSCHERM = /*INSTELLINGEN*/{};</script>\n"
+        + VERBINDING_MAKEN,
     )
 
     extra = (PROJECT / "bron" / "extra-voor-schermen.html").read_text(encoding="utf-8")
