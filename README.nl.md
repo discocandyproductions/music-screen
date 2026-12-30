@@ -38,15 +38,30 @@ Voor een tv stuur je hetzelfde bestand door, bijvoorbeeld met de app **Send file
 
 ## Gebruiken
 
-### Op de tv
+Installeer eerst de plugin. Kies daarna **één** manier. Welk scherm heb je?
 
-1. Open in Music Assistant de speler op volledig scherm.
-2. Tik op het tv-icoon.
-3. Kies je tv. De naam eindigt op **(Music Screen)**.
+| Jouw scherm | Wat je gebruikt |
+| --- | --- |
+| Tablet of Android TV | [De app](#tablet-of-android-tv-de-app) |
+| Tv met Google Cast | [De tv-knop](#tv-met-google-cast-de-tv-knop) |
+| Computer of iets anders | [De browser](#computer-of-iets-anders-de-browser) |
+
+### Tv met Google Cast: de tv-knop
+
+Op de tv hoef je niets te installeren.
+
+1. Speel muziek af in Music Assistant.
+2. Tik onderin op de hoes. De speler vult nu het scherm.
+3. Tik bovenin op de tv-knop.
+4. Kies je tv. Neem de naam die eindigt op **(Music Screen)**.
 
 Stoppen doe je in hetzelfde menu. Start je een andere app op de tv, dan stopt het vanzelf.
 
-### Met de app, op tablet en tv
+### Tablet of Android TV: de app
+
+1. Installeer de [Android-app](#2-de-android-app-voor-tablet-en-tv-extra).
+2. Open **Music Screen**.
+3. Wacht een paar tellen. De app vindt Music Assistant zelf.
 
 De app **Music Screen** is er voor Android 6 en nieuwer, ook voor Android TV. Hij doet drie dingen
 die een browser niet kan:
@@ -60,15 +75,19 @@ De app toont de pagina van de plugin. Die moet dus wel geïnstalleerd zijn.
 Met de terugknop open je een klein menu. Daar kun je opnieuw zoeken, zelf een adres invullen of de
 app sluiten.
 
-### In een browser
+### Computer of iets anders: de browser
 
-1. Open de instellingen van de plugin en zoek het adres op. Het eindigt op `/screen`.
-2. Open dat adres in de browser.
-3. Tik twee keer op het scherm voor schermvullend.
+1. Open in Music Assistant **Instellingen**, dan **Plugins**, dan **Music Screen**.
+2. Onder **Opties** staat een adres. Het eindigt op `/screen`.
+3. Open dat adres in een browser op het scherm dat je wilt gebruiken, thuis op hetzelfde netwerk.
+4. Tik twee keer op het scherm voor schermvullend.
 
 Niet elke browser houdt het scherm aan. Gebruik dan liever de app.
 
-### Na een update
+### Bijwerken
+
+Music Assistant zoekt één keer per dag naar updates. Wil je een nieuwe versie meteen? Open het menu
+van de **Marketplace** en kies **Controleren op updates**.
 
 Een open scherm laadt na een update van de plugin vanzelf de nieuwe versie (vanaf versie 0.1.3).
 

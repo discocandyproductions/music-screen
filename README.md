@@ -40,13 +40,46 @@ For a TV, send the same file to it with an app such as **Send files to TV**.
 
 ## Showing the screen
 
-- **Browser:** open the address shown in the settings of the plugin. It ends in `/screen`.
-- **Google Cast TV:** open the full screen player in Music Assistant, tap the TV icon and pick your
-  TV. The name ends in **(Music Screen)**.
-- **Android app, for tablet and TV:** finds Music Assistant by itself, keeps the screen on and shows
-  the same page. The source is in `android-app`.
+Install the plugin first. Then pick **one** way. Which screen do you have?
+
+| Your screen | What you use |
+| --- | --- |
+| Tablet or Android TV | [The app](#tablet-or-android-tv-the-app) |
+| TV with Google Cast | [The TV button](#tv-with-google-cast-the-tv-button) |
+| Computer or anything else | [The browser](#computer-or-anything-else-the-browser) |
+
+### Tablet or Android TV: the app
+
+1. Install the [Android app](#2-the-android-app-for-tablet-and-tv-optional).
+2. Open **Music Screen**.
+3. Wait a few seconds. The app finds Music Assistant by itself and keeps the screen on.
+
+### TV with Google Cast: the TV button
+
+You do not install anything on the TV.
+
+1. Play some music in Music Assistant.
+2. Tap the cover at the bottom. The player now fills the screen.
+3. Tap the TV button at the top.
+4. Pick your TV. Choose the name that ends in **(Music Screen)**.
+
+To stop, use the same menu.
+
+### Computer or anything else: the browser
+
+1. In Music Assistant, open **Settings**, then **Plugins**, then **Music Screen**.
+2. Under **Options** you see an address. It ends in `/screen`.
+3. Open that address in a browser on the screen you want to use, at home on the same network.
+4. Double tap the screen for full screen.
+
+Not every browser keeps the screen on. If yours does not, use the app.
+
+### Player, updates and the rolling CD
 
 The screen follows the player that is playing. You can pick a fixed player in the settings.
+
+**Updating the plugin:** Music Assistant looks for updates once a day. Do you want a new version right
+away? Open the menu of the **Marketplace** and choose **Check for changes**.
 
 **After an update** of the plugin, an open screen loads the new version by itself (from version 0.1.3).
 
