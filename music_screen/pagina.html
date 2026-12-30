@@ -1432,6 +1432,9 @@ window.maakVerbinding = function () {
     toon('geenHoes', false);
   }
 
+  // De kleur van de hoes die nu in beeld is, of null bij een hoes zonder kleur
+  var hoeskleur = null;
+
   // Kleine accenten op het scherm nemen de kleur van de hoes over.
   // We gebruiken de kleine hoes die toch al geladen is voor de achtergrond.
   // Zo hoeft er niets extra opgehaald te worden.
@@ -1441,6 +1444,10 @@ window.maakVerbinding = function () {
 
     // Lukt het uitlezen niet, dan blijven de gewone kleuren staan.
     try { kleur = zoekHoeskleur(vind('achtergrond')); } catch (fout) {}
+
+    // De getekende cd past bij de hoes, dus die tekenen we dan opnieuw
+    hoeskleur = kleur;
+    werkGetekendeCdBij();
 
     if (!kleur) {
       stijl.removeProperty('--hoeskleur');
@@ -1497,8 +1504,21 @@ window.maakVerbinding = function () {
     // Te weinig kleur op de hoes: liever de gewone kleuren dan een gok.
     if (!beste || beste.gewicht < MAAT * MAAT * 4) return null;
 
+    // De tweede kleur moet duidelijk anders zijn, en geen toevallig puntje
+    var hoofdtint = beste.tint / beste.gewicht;
+    var tweede = null;
+
+    vakken.forEach(function (vak) {
+      var verschil = Math.abs(vak.tint / vak.gewicht - hoofdtint);
+      verschil = Math.min(verschil, 360 - verschil);
+
+      if (verschil < 45 || vak.gewicht < beste.gewicht * 0.12) return;
+      if (!tweede || vak.gewicht > tweede.gewicht) tweede = vak;
+    });
+
     return {
-      tint: Math.round(beste.tint / beste.gewicht),
+      tint: Math.round(hoofdtint),
+      tweedeTint: tweede ? Math.round(tweede.tint / tweede.gewicht) : null,
       felheid: Math.round(Math.min(85, Math.max(60, beste.felheid / beste.gewicht * 100)))
     };
   }
@@ -1522,6 +1542,17 @@ window.maakVerbinding = function () {
     // Zonder hoes is er ook geen kleur om over te nemen.
     document.documentElement.style.removeProperty('--hoeskleur');
     document.documentElement.style.removeProperty('--hoesschaduw');
+    hoeskleur = null;
+    werkGetekendeCdBij();
+  }
+
+  // Een kleur die uit de naam volgt. Zo houdt een album altijd dezelfde kleur.
+  function tintVanNaam(naam) {
+    var tint = 0;
+    for (var plek = 0; plek < naam.length; plek++) {
+      tint = (tint * 31 + naam.charCodeAt(plek)) % 360;
+    }
+    return tint;
   }
 
   // Zonder hoes zetten we de titel en de artiest er zelf op
@@ -1534,11 +1565,7 @@ window.maakVerbinding = function () {
     titel.textContent = naam;
     vind('hoesArtiest').textContent = vind('artiest').textContent;
 
-    // De kleur volgt uit de naam. Zo houdt een album altijd dezelfde kleur.
-    var tint = 0;
-    for (var plek = 0; plek < naam.length; plek++) {
-      tint = (tint * 31 + naam.charCodeAt(plek)) % 360;
-    }
+    var tint = tintVanNaam(naam);
     hoes.style.background = 'linear-gradient(135deg, hsl(' + tint + ', 48%, 36%), hsl(' + (tint + 50) + ', 50%, 12%))';
 
     // Groot beginnen, en kleiner maken tot een lange titel boven de artiest past
@@ -1688,8 +1715,160 @@ window.maakVerbinding = function () {
 
   // ==================== CD-ART ====================
 
-  // De plaat voor albums zonder eigen cd-plaatje. Getekend, dus zonder extra bestand.
-  var GETEKENDE_PLAAT = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Cdefs%3E%3CclipPath id=%27c%27%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2797.5%27/%3E%3C/clipPath%3E%3Cfilter id=%27z%27 x=%27-.5%27 y=%27-.5%27 width=%272%27 height=%272%27%3E%3CfeGaussianBlur stdDeviation=%276%27/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2799%27 fill=%27%230b0b0c%27/%3E%3Cg clip-path=%27url%28%23c%29%27%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2798%27 fill=%27%23141415%27/%3E%3Cpath d=%27M100 100L182 6L218 59ZM100 100L18 194L-18 141Z%27 fill=%27%23fff%27 opacity=%27.15%27 filter=%27url%28%23z%29%27/%3E%3C/g%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2750%27 fill=%27%23050506%27/%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%2739.5%27 fill=%27none%27 stroke=%27%2326272a%27 stroke-width=%27.8%27/%3E%3Cpath d=%27M64 100a36 36 0 0 1 72 0z%27 fill=%27%23f0b429%27/%3E%3Cpath d=%27M64 100a36 36 0 0 0 72 0z%27 fill=%27%23d9822b%27/%3E%3Ccircle cx=%27100%27 cy=%27100%27 r=%273.2%27 fill=%27%23050506%27/%3E%3C/svg%3E';
+  // Heeft een album geen eigen cd-plaatje, zoals altijd bij Spotify? Dan tekenen we er een, met
+  // de titel en de artiest erop. Een keer tekenen is genoeg: daarna is het een gewoon plaatje,
+  // en dat draait ook op een oude tablet licht.
+  var CD_MAAT = 480;
+  var CD_LETTER = 'Quicksand, "Segoe UI", system-ui, sans-serif';
+
+  // Wat er op de getekende cd staat, of null als het album een echte cd heeft
+  var getekendeCd = null;
+
+  // De cd krijgt een andere kleur dan de hoes, anders valt hij er niet naast op
+  function kiesCdKleur() {
+    var heeftHoes = !vind('achtergrond').classList.contains('verborgen');
+
+    // Een zwart-witte hoes krijgt een lichtgrijze cd
+    if (heeftHoes && !hoeskleur) return { tint: 0, felheid: 0, lichtheid: 82 };
+
+    // Het mooist is een tweede kleur die al op de hoes staat
+    if (heeftHoes && hoeskleur.tweedeTint !== null) {
+      return { tint: hoeskleur.tweedeTint, felheid: 65, lichtheid: 46 };
+    }
+
+    // Anders de kleur ertegenover, maar gedempt zodat hij niet vloekt
+    var tint = heeftHoes ? hoeskleur.tint : tintVanNaam(getekendeCd.titel);
+    return { tint: (tint + 180) % 360, felheid: 32, lichtheid: 40 };
+  }
+
+  // Ziet het oog deze kleur als licht? Dan zijn donkere letters beter te lezen.
+  function isLichteKleur(punt) {
+    var delen = [punt[0], punt[1], punt[2]].map(function (deel) {
+      deel = deel / 255;
+      return deel <= 0.03928 ? deel / 12.92 : Math.pow((deel + 0.055) / 1.055, 2.4);
+    });
+    return delen[0] * 0.2126 + delen[1] * 0.7152 + delen[2] * 0.0722 > 0.3;
+  }
+
+  // Kort een tekst in met puntjes, als hij te breed is
+  function pasInBreedte(tekening, tekst, breedte) {
+    if (tekening.measureText(tekst).width <= breedte) return tekst;
+
+    while (tekst && tekening.measureText(tekst + '…').width > breedte) tekst = tekst.slice(0, -1);
+    return tekst.trim() + '…';
+  }
+
+  // Zet de titel boven het gat: groot op een regel, of kleiner op twee regels
+  function schrijfCdTitel(tekening, titel) {
+    var midden = CD_MAAT / 2;
+
+    for (var maat = 50; maat >= 32; maat -= 3) {
+      tekening.font = 'bold ' + maat + 'px ' + CD_LETTER;
+      if (tekening.measureText(titel).width <= 340) {
+        tekening.fillText(titel, midden, 138);
+        return;
+      }
+    }
+
+    // De cd is bovenin smaller, dus de eerste regel krijgt minder ruimte
+    tekening.font = 'bold 32px ' + CD_LETTER;
+    var woorden = titel.split(' ');
+    var eerste = woorden.shift();
+
+    while (woorden.length && tekening.measureText(eerste + ' ' + woorden[0]).width <= 310) {
+      eerste += ' ' + woorden.shift();
+    }
+
+    tekening.fillText(pasInBreedte(tekening, eerste, 310), midden, 106);
+    tekening.fillText(pasInBreedte(tekening, woorden.join(' '), 370), midden, 144);
+  }
+
+  function tekenCirkel(tekening, straal) {
+    tekening.beginPath();
+    tekening.arc(CD_MAAT / 2, CD_MAAT / 2, straal, 0, Math.PI * 2);
+  }
+
+  function tekenRand(tekening, straal, dikte, kleur) {
+    tekenCirkel(tekening, straal);
+    tekening.lineWidth = dikte;
+    tekening.strokeStyle = kleur;
+    tekening.stroke();
+  }
+
+  // Twee lichte banen, zoals een cd in het licht. Dunne lagen over elkaar geven een zachte rand.
+  function tekenGlans(tekening) {
+    var midden = CD_MAAT / 2;
+    tekening.fillStyle = 'rgba(255, 255, 255, 0.022)';
+
+    [-0.75, 2.39].forEach(function (richting) {
+      for (var laag = 1; laag <= 14; laag++) {
+        var breedte = laag * 0.025;
+        tekening.beginPath();
+        tekening.moveTo(midden, midden);
+        tekening.arc(midden, midden, midden - 3, richting - breedte, richting + breedte);
+        tekening.fill();
+      }
+    });
+  }
+
+  function tekenCd() {
+    var doek = document.createElement('canvas');
+    doek.width = CD_MAAT;
+    doek.height = CD_MAAT;
+
+    var tekening = doek.getContext('2d');
+    var midden = CD_MAAT / 2;
+    var kleur = kiesCdKleur();
+
+    tekening.fillStyle = 'hsl(' + kleur.tint + ', ' + kleur.felheid + '%, ' + kleur.lichtheid + '%)';
+    tekenCirkel(tekening, midden - 2);
+    tekening.fill();
+    var isLicht = isLichteKleur(tekening.getImageData(midden, 40, 1, 1).data);
+
+    tekenGlans(tekening);
+    tekenRand(tekening, midden - 4, 4, 'rgba(235, 240, 245, 0.75)');
+
+    tekening.fillStyle = isLicht ? '#15181d' : '#fff';
+    tekening.textAlign = 'center';
+    schrijfCdTitel(tekening, getekendeCd.titel);
+    tekening.font = '26px ' + CD_LETTER;
+    tekening.fillText(pasInBreedte(tekening, getekendeCd.artiest, 310), midden, 376);
+
+    // Het doorzichtige midden, met een echt gat erin
+    tekening.fillStyle = 'rgba(225, 230, 236, 0.92)';
+    tekenCirkel(tekening, 65);
+    tekening.fill();
+    tekenRand(tekening, 65, 2, 'rgba(0, 0, 0, 0.35)');
+    tekenRand(tekening, 48, 2, 'rgba(0, 0, 0, 0.18)');
+
+    tekening.globalCompositeOperation = 'destination-out';
+    tekenCirkel(tekening, 30);
+    tekening.fill();
+    tekening.globalCompositeOperation = 'source-over';
+    tekenRand(tekening, 31, 2, 'rgba(0, 0, 0, 0.4)');
+
+    return doek.toDataURL();
+  }
+
+  // Teken opnieuw als de hoes, en dus de kleur, pas later bekend is
+  function werkGetekendeCdBij() {
+    if (getekendeCd) zetCdInBeeld(tekenCd());
+  }
+
+  function toonGetekendeCd(album) {
+    var artiesten = (album && album.artists) || [];
+
+    getekendeCd = {
+      titel: (album && album.name) || '',
+      artiest: artiesten.map(function (artiest) { return artiest.name; }).join(', ')
+    };
+    werkGetekendeCdBij();
+
+    // Een canvas wacht niet op een lettertype. Is het er nu pas, teken dan nog een keer.
+    var letter = 'bold 32px Quicksand';
+    if (!document.fonts || document.fonts.check(letter)) return;
+    document.fonts.load(letter).then(werkGetekendeCdBij, function () {});
+  }
 
   var rolTimer = null;
   var laatsteKeerGerold = Date.now();
@@ -1731,6 +1910,7 @@ window.maakVerbinding = function () {
   function verbergCd() {
     // Bij een ander album hoort een andere cd, dus ook niet doorrollen met de oude
     stopRollen();
+    getekendeCd = null;
     toon('cdVak', false);
     vind('pagina').classList.remove('metCd');
   }
@@ -1745,14 +1925,14 @@ window.maakVerbinding = function () {
     }, 50);
   }
 
-  // Cd-art hoort bij het album. Heeft het album er geen, dan zie je de getekende plaat.
+  // Cd-art hoort bij het album. Heeft het album er geen, dan tekenen we er een.
   function zoekCd(album, sleutel) {
     huidigAlbum = album || null;
     verbergCd();
 
     if (!album || !album.item_id) {
       toonBron('Cd', null);
-      zetCdInBeeld(GETEKENDE_PLAAT);
+      toonGetekendeCd(album);
       return;
     }
 
@@ -1775,16 +1955,16 @@ window.maakVerbinding = function () {
 
       }, function () {
         toonBron('Cd', null);
-        if (getoondAlbum === sleutel) zetCdInBeeld(GETEKENDE_PLAAT);
+        if (getoondAlbum === sleutel) toonGetekendeCd(volledigAlbum);
 
       }, function (cd) {
         vulTestAan('MISLUKT, cd: ' + korteNaam(cd) + ' (' + cd.provider + ')');
       });
 
     }, function () {
-      // Music Assistant kent het album niet (meer). Zonder dit bleef de plaat dan weg.
+      // Music Assistant kent het album niet (meer). Zonder dit bleef de cd dan weg.
       toonBron('Cd', null);
-      if (getoondAlbum === sleutel) zetCdInBeeld(GETEKENDE_PLAAT);
+      if (getoondAlbum === sleutel) toonGetekendeCd(album);
     });
   }
 
