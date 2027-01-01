@@ -26,9 +26,10 @@ if TYPE_CHECKING:
 # Bij deze keuze volgt de pagina vanzelf de speler die muziek afspeelt
 AUTOMATISCH = "__auto__"
 
-# De twee weergaven van het scherm
+# De weergaven van het scherm
 GEWOON = "normal"
 MEEZINGEN = "sing_along"
+ZONDER_SONGTEKST = "no_lyrics"
 
 
 class MuziekschermPlugin(PluginProvider):
@@ -49,6 +50,7 @@ class MuziekschermPlugin(PluginProvider):
     async def loaded_in_mass(self) -> None:
         """Start de pagina, zodra Music Assistant de plugin heeft geladen."""
         await super().loaded_in_mass()
+        self._neem_oude_keuzes_over()
         self._werk_code_bij()
         await self.pagina.start()
 
@@ -62,6 +64,25 @@ class MuziekschermPlugin(PluginProvider):
     ) -> None:
         """Music Assistant meldt hier elk Google Cast-apparaat dat verschijnt of verdwijnt."""
         await self.televisies.verwerk_melding(name, state_change, info)
+
+    def _neem_oude_keuzes_over(self) -> None:
+        """Zet keuzes uit versie 0.1.7 en ouder om, zodat een update het scherm niet verandert."""
+        instellingen = self.mass.config
+        oud = {
+            naam: instellingen.get_raw_provider_config_value(self.instance_id, naam)
+            for naam in ("show_lyrics", "moving_words", "spinning_cd")
+        }
+
+        # Music Assistant bewaart alleen wat iemand zelf heeft veranderd, en standaard stond alles aan
+        if oud["show_lyrics"] is False:
+            instellingen.set_raw_provider_config_value(self.instance_id, "view", ZONDER_SONGTEKST)
+        if oud["moving_words"] is False or oud["spinning_cd"] is False:
+            instellingen.set_raw_provider_config_value(self.instance_id, "calm", True)
+
+        # Daarna weg, anders draait een oude keuze bij elke start een nieuwe keuze terug
+        for naam, waarde in oud.items():
+            if waarde is not None:
+                instellingen.remove(f"providers/{self.instance_id}/values/{naam}")
 
     def _werk_code_bij(self) -> None:
         """Bedenk een code als die nodig is, en vergeet hem als je de code uitzet."""
@@ -112,11 +133,13 @@ class MuziekschermPlugin(PluginProvider):
     @property
     def pagina_instellingen(self) -> dict[str, bool | int]:
         """De keuzes die de pagina zelf nodig heeft. De namen staan ook in de pagina."""
+        weergave = self.get_config_value("view", GEWOON)
+        beweegt = not self.get_config_value("calm", False)
         return {
-            "MEEZINGEN": self.get_config_value("view", GEWOON) == MEEZINGEN,
-            "SONGTEKST_TONEN": bool(self.get_config_value("show_lyrics", True)),
-            "WOORDEN_BEWEGEN": bool(self.get_config_value("moving_words", True)),
-            "CD_DRAAIT": bool(self.get_config_value("spinning_cd", True)),
+            "MEEZINGEN": weergave == MEEZINGEN,
+            "SONGTEKST_TONEN": weergave != ZONDER_SONGTEKST,
+            "WOORDEN_BEWEGEN": beweegt,
+            "CD_DRAAIT": beweegt,
             "CD_ROLT_ELKE": int(str(self.get_config_value("roll_seconds", 40))),
             "FOTO_WISSELT_NA": int(str(self.get_config_value("photo_seconds", 20))),
         }
@@ -145,24 +168,29 @@ class MuziekschermPlugin(PluginProvider):
                 key="view",
                 type=ConfigEntryType.STRING,
                 default_value=GEWOON,
-                options=[ConfigValueOption(GEWOON), ConfigValueOption(MEEZINGEN)],
+                options=[
+                    ConfigValueOption(GEWOON),
+                    ConfigValueOption(MEEZINGEN),
+                    ConfigValueOption(ZONDER_SONGTEKST),
+                ],
             ),
-            ConfigEntry(key="show_lyrics", type=ConfigEntryType.BOOLEAN, default_value=True),
-            ConfigEntry(key="moving_words", type=ConfigEntryType.BOOLEAN, default_value=True),
-            ConfigEntry(key="spinning_cd", type=ConfigEntryType.BOOLEAN, default_value=True),
+            ConfigEntry(key="calm", type=ConfigEntryType.BOOLEAN, default_value=False),
+            ConfigEntry(key="use_code", type=ConfigEntryType.BOOLEAN, default_value=False),
+            # Bijna niemand verandert deze twee, dus Music Assistant laat ze pas op verzoek zien
             ConfigEntry(
                 key="roll_seconds",
                 type=ConfigEntryType.INTEGER,
                 default_value=40,
                 range=(0, 600),
+                advanced=True,
             ),
             ConfigEntry(
                 key="photo_seconds",
                 type=ConfigEntryType.INTEGER,
                 default_value=20,
                 range=(0, 300),
+                advanced=True,
             ),
-            ConfigEntry(key="use_code", type=ConfigEntryType.BOOLEAN, default_value=False),
             # De plugin vult deze zelf in. Je ziet de code in het adres hierboven.
             ConfigEntry(
                 key="code",

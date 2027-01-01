@@ -397,3 +397,45 @@ async def test_code_blijft_en_vernieuwt(mass: MusicAssistant, plugin: PluginProv
     zonder = await _zet_code(mass, plugin, aan=False)
     assert zonder.paginaadres.endswith("/screen")
     assert (await _zet_code(mass, plugin, aan=True)).code != eerste
+
+
+@pytest.mark.parametrize(
+    ("oud", "weergave", "rustig"),
+    [
+        ({}, "normal", False),
+        ({"show_lyrics": False}, "no_lyrics", False),
+        ({"moving_words": False}, "normal", True),
+        ({"view": "sing_along", "spinning_cd": False}, "sing_along", True),
+        ({"show_lyrics": True, "moving_words": True}, "normal", False),
+    ],
+)
+async def test_oude_keuzes_blijven_bewaard(
+    mass: MusicAssistant, plugin: PluginProvider, oud: dict[str, Any], weergave: str, rustig: bool
+) -> None:
+    """Wie iets had uitgezet, houdt dat na een update. En daarna telt alleen de nieuwe keuze."""
+    plek = f"providers/{plugin.instance_id}/values"
+    for naam, waarde in oud.items():
+        mass.config.set(f"{plek}/{naam}", waarde)
+
+    await mass.load_provider(plugin.instance_id)
+    nieuw: Any = mass.get_provider(plugin.instance_id)
+    assert nieuw is not plugin
+    async with asyncio.timeout(10):
+        while "show_lyrics" in (mass.config.get(plek) or {}):  # noqa: ASYNC110
+            await asyncio.sleep(0.05)
+
+    keuzes = nieuw.pagina_instellingen
+    assert nieuw.get_config_value("view") == weergave
+    assert keuzes["MEEZINGEN"] is (weergave == "sing_along")
+    assert keuzes["SONGTEKST_TONEN"] is (weergave != "no_lyrics")
+    assert keuzes["WOORDEN_BEWEGEN"] is keuzes["CD_DRAAIT"] is not rustig
+    assert not {"show_lyrics", "moving_words", "spinning_cd"} & set(mass.config.get(plek) or {})
+
+    # Een keuze van na de update blijft staan, ook na opnieuw opstarten
+    await mass.config.save_provider_config(
+        DOMAIN, {"view": "normal", "calm": False}, plugin.instance_id
+    )
+    await mass.load_provider(plugin.instance_id)
+    nieuw = mass.get_provider(plugin.instance_id)
+    assert nieuw.pagina_instellingen["SONGTEKST_TONEN"] is True
+    assert nieuw.pagina_instellingen["CD_DRAAIT"] is True

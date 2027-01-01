@@ -19,19 +19,17 @@
       "description": "Meezingen toont vier rustige regels songtekst, met de regel van nu in kleur, in plaats van de hoes. Een nummer zonder songtekst met tijden toont gewoon de hoes.",
       "options": {
         "normal": "Normaal",
-        "sing_along": "Meezingen"
+        "sing_along": "Meezingen",
+        "no_lyrics": "Zonder songtekst"
       }
     },
-    "show_lyrics": {
-      "label": "Songtekst tonen"
+    "calm": {
+      "label": "Rustig beeld",
+      "description": "De cd staat stil en de songtekst verschijnt zonder beweging. Gebruik dit als een trage tablet het niet bijhoudt."
     },
-    "moving_words": {
-      "label": "Songtekst laten bewegen",
-      "description": "Zet dit uit als een trage tablet het niet bijhoudt."
-    },
-    "spinning_cd": {
-      "label": "Cd laten draaien",
-      "description": "Zet dit uit als een trage tablet het niet bijhoudt."
+    "use_code": {
+      "label": "Een geheime code gebruiken",
+      "description": "Zet een code in het adres. Alleen een scherm met die code kan de pagina dan openen. Gebruik dit als Music Assistant vanaf internet te bereiken is. Sla op en open deze instellingen opnieuw, dan zie je het nieuwe adres. Met uit en weer aan krijg je een nieuwe code. De Android-app heeft hiervoor versie 0.1.2 of nieuwer nodig."
     },
     "roll_seconds": {
       "label": "Seconden tussen het rollen van de cd",
@@ -40,10 +38,6 @@
     "photo_seconds": {
       "label": "Seconden per artiestfoto",
       "description": "Bij 0 blijft dezelfde foto staan."
-    },
-    "use_code": {
-      "label": "Een geheime code gebruiken",
-      "description": "Zet een code in het adres. Alleen een scherm met die code kan de pagina dan openen. Gebruik dit als Music Assistant vanaf internet te bereiken is. Sla op en open deze instellingen opnieuw, dan zie je het nieuwe adres. Met uit en weer aan krijg je een nieuwe code. De Android-app heeft hiervoor versie 0.1.2 of nieuwer nodig."
     },
     "code": {
       "label": "Code"

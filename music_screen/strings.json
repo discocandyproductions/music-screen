@@ -19,19 +19,17 @@
       "description": "Sing along shows four calm lines of lyrics, with the current line in colour, instead of the cover. A track without timed lyrics shows the cover as usual.",
       "options": {
         "normal": "Normal",
-        "sing_along": "Sing along"
+        "sing_along": "Sing along",
+        "no_lyrics": "Without lyrics"
       }
     },
-    "show_lyrics": {
-      "label": "Show lyrics"
+    "calm": {
+      "label": "Calm picture",
+      "description": "The CD stays still and the lyrics appear without movement. Use this when a slow tablet does not keep up."
     },
-    "moving_words": {
-      "label": "Animate the lyrics",
-      "description": "Turn this off when a slow tablet does not keep up."
-    },
-    "spinning_cd": {
-      "label": "Spin the CD",
-      "description": "Turn this off when a slow tablet does not keep up."
+    "use_code": {
+      "label": "Ask for a secret code",
+      "description": "Puts a code in the address, so only screens with that code can open the page. Use this when Music Assistant can be reached from the internet. Save, then open these settings again to see the new address. Turn it off and on again for a new code. The Android app needs version 0.1.2 or newer."
     },
     "roll_seconds": {
       "label": "Seconds between CD rolls",
@@ -40,10 +38,6 @@
     "photo_seconds": {
       "label": "Seconds per artist photo",
       "description": "0 keeps the same photo."
-    },
-    "use_code": {
-      "label": "Ask for a secret code",
-      "description": "Puts a code in the address, so only screens with that code can open the page. Use this when Music Assistant can be reached from the internet. Save, then open these settings again to see the new address. Turn it off and on again for a new code. The Android app needs version 0.1.2 or newer."
     },
     "code": {
       "label": "Code"
