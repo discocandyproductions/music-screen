@@ -14,6 +14,14 @@
         "__auto__": "Automatisch (wat er speelt)"
       }
     },
+    "view": {
+      "label": "Weergave",
+      "description": "Meezingen toont vier rustige regels songtekst, met de regel van nu in kleur, in plaats van de hoes. Een nummer zonder songtekst met tijden toont gewoon de hoes.",
+      "options": {
+        "normal": "Normaal",
+        "sing_along": "Meezingen"
+      }
+    },
     "show_lyrics": {
       "label": "Songtekst tonen"
     },

@@ -66,6 +66,8 @@ async def test_pagina_zonder_inloggen(mass: MusicAssistant, plugin: PluginProvid
     assert antwoord.status == 200
     assert '"FOTO_WISSELT_NA": 20' in tekst
     assert '"CD_ROLT_ELKE": 40' in tekst
+    # Wie de plugin al heeft, houdt na een update de gewone weergave
+    assert '"MEEZINGEN": false' in tekst
     assert "/*INSTELLINGEN*/" not in tekst
 
 

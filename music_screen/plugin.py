@@ -26,6 +26,10 @@ if TYPE_CHECKING:
 # Bij deze keuze volgt de pagina vanzelf de speler die muziek afspeelt
 AUTOMATISCH = "__auto__"
 
+# De twee weergaven van het scherm
+GEWOON = "normal"
+MEEZINGEN = "sing_along"
+
 
 class MuziekschermPlugin(PluginProvider):
     """Toont wat er speelt op elk scherm in huis."""
@@ -109,6 +113,7 @@ class MuziekschermPlugin(PluginProvider):
     def pagina_instellingen(self) -> dict[str, bool | int]:
         """De keuzes die de pagina zelf nodig heeft. De namen staan ook in de pagina."""
         return {
+            "MEEZINGEN": self.get_config_value("view", GEWOON) == MEEZINGEN,
             "SONGTEKST_TONEN": bool(self.get_config_value("show_lyrics", True)),
             "WOORDEN_BEWEGEN": bool(self.get_config_value("moving_words", True)),
             "CD_DRAAIT": bool(self.get_config_value("spinning_cd", True)),
@@ -135,6 +140,12 @@ class MuziekschermPlugin(PluginProvider):
                     ConfigValueOption(AUTOMATISCH),
                     *(ConfigValueOption(speler.player_id, title=speler.name) for speler in spelers),
                 ],
+            ),
+            ConfigEntry(
+                key="view",
+                type=ConfigEntryType.STRING,
+                default_value=GEWOON,
+                options=[ConfigValueOption(GEWOON), ConfigValueOption(MEEZINGEN)],
             ),
             ConfigEntry(key="show_lyrics", type=ConfigEntryType.BOOLEAN, default_value=True),
             ConfigEntry(key="moving_words", type=ConfigEntryType.BOOLEAN, default_value=True),

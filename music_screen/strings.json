@@ -14,6 +14,14 @@
         "__auto__": "Automatic (whatever is playing)"
       }
     },
+    "view": {
+      "label": "View",
+      "description": "Sing along shows four calm lines of lyrics, with the current line in colour, instead of the cover. A track without timed lyrics shows the cover as usual.",
+      "options": {
+        "normal": "Normal",
+        "sing_along": "Sing along"
+      }
+    },
     "show_lyrics": {
       "label": "Show lyrics"
     },

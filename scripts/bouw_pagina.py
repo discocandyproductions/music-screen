@@ -25,7 +25,14 @@ VASTE_INSTELLINGEN = {
 }
 
 # Deze waarden kiest de gebruiker in Music Assistant
-KEUZES = ["SONGTEKST_TONEN", "WOORDEN_BEWEGEN", "CD_DRAAIT", "CD_ROLT_ELKE", "FOTO_WISSELT_NA"]
+KEUZES = [
+    "MEEZINGEN",
+    "SONGTEKST_TONEN",
+    "WOORDEN_BEWEGEN",
+    "CD_DRAAIT",
+    "CD_ROLT_ELKE",
+    "FOTO_WISSELT_NA",
+]
 
 
 # Praat met de plugin, en vertel erbij welke versie van de pagina hier open staat.

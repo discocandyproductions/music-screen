@@ -5,7 +5,7 @@
 Toont op je tv of tablet wat er speelt: artiestfoto's, het logo, de hoes met een draaiende cd
 en de songtekst die meeloopt. Muziek kies je gewoon op je telefoon of tablet.
 
-**Dit is een eerste proefversie.** Hij werkt op een echte tablet en een echte tv. Het
+**Dit is een bètaversie.** Er kunnen nog fouten in zitten. Hij werkt op een echte tablet en een echte tv. Het
 scherm volgt de taal van het apparaat: Nederlands of Engels.
 
 ## Wat je nodig hebt
@@ -116,6 +116,17 @@ Een open scherm laadt na een update van de plugin vanzelf de nieuwe versie (vana
 
 De cd schuift achter de hoes vandaan. Af en toe rolt hij één keer over de hoes (vanaf versie 0.1.3).
 Hoe vaak kies je in de instellingen van de plugin. Met 0 rolt hij nooit.
+
+### Meezingen
+
+Kies in de instellingen van de plugin bij **Weergave** voor **Meezingen** (vanaf versie 0.1.7). Je
+ziet dan vier rustige regels songtekst in plaats van de hoes, met de regel van nu in een kleur.
+Voordat het zingen begint, tellen drie stippen af.
+
+- Dit werkt met een songtekst met tijden, zie [Songteksten](#songteksten). Heeft een nummer die niet,
+  dan zie je gewoon de hoes.
+- Een hele regel krijgt tegelijk kleur, niet woord voor woord.
+- De keuze geldt voor al je schermen.
 
 ### Een vaste speler
 

@@ -353,6 +353,47 @@
   }
 
 
+  /* ---------- Meezingen: vier rustige regels, de regel van nu in de kleur van de hoes ----------
+     De hoes gaat weg, zodat de regels de hele breedte krijgen. Titel en tijd blijven staan.
+     Het vak stopt boven de strook met artiesteninfo, zodat die er nooit overheen valt. */
+
+  .meezingen #songtekstVak {
+    top: 5vh;
+    left: 5vw;
+    width: 90vw;
+    height: 46vh;
+    justify-content: flex-start;
+    font-size: 6.4vh;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .meezingen #hoesVak, .meezingen #artiestRij { display: none; }
+  .meezingen #onderin { left: 5vw; }
+
+  #meezingregels { width: 100%; }
+  #meezingregels.schuift { animation: meezingSchuif 0.35s ease-out; }
+
+  @keyframes meezingSchuif { from { transform: translateY(1.4em); } }
+
+  .meezingregel { padding-bottom: 0.15em; color: rgba(255, 255, 255, 0.82); }
+
+  /* Deze regel is al gezongen. Hij blijft op een rij, want dan staat de regel
+     van nu altijd op dezelfde hoogte. */
+  .meezingregel.geweest {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  .meezingregel.nu {
+    font-size: 1.15em;
+    color: #ffe135;
+    color: var(--hoeskleur, #ffe135);
+  }
+
+
   /* ---------- Rechtsonder: logo, nummer, album en artiest ---------- */
 
   #tekstVak {
@@ -572,6 +613,8 @@
 
   @media (orientation: portrait) {
     #songtekstVak { top: 4vh; left: 4vw; width: 92vw; height: 38vh; }
+    .meezingen #songtekstVak { left: 4vw; width: 92vw; height: 40vh; font-size: 3.5vh; }
+    .meezingregel.nu { font-size: 1em; }
     #regel { font-size: 9.5vh; }
     #regel .klein { font-size: 3.6vh; }
 
@@ -794,6 +837,10 @@
 
   // false = toon geen songtekst
   var SONGTEKST_TONEN = true;                     // ← AANPASSEN (mag zo blijven)
+
+  // true = toon vier rustige regels om mee te zingen, zonder hoes en cd.
+  // Heeft een nummer geen songtekst met tijden, dan zie je gewoon de hoes.
+  var MEEZINGEN = false;                          // ← AANPASSEN (mag zo blijven)
 
   // Loopt de tekst niet gelijk met de muziek? Schuif hem dan op, in seconden.
   // Komt de tekst te laat: vul bijvoorbeeld 0.5 in. Te vroeg: -0.5.
@@ -2375,17 +2422,31 @@
     vind('pagina').classList.remove('metTekst');
   }
 
+  // Tijdens het zoeken blijft de weergave van het vorige nummer staan. Anders zie je
+  // tussen twee nummers steeds heel even de hoes opflitsen.
+  // Duurt het zoeken lang, dan komt de hoes alvast. Anders blijft het scherm te leeg.
+  var WACHT_OP_SONGTEKST = 3;
+  var meezingTimer = null;
+
+  function zetMeezingen(aan) {
+    clearTimeout(meezingTimer);
+    vind('pagina').classList.toggle('meezingen', aan);
+  }
+
   function zoekSongtekst(nummer, kenmerk) {
     wisSongtekst();
     if (!SONGTEKST_TONEN) return;
 
     // Radio en podcasts hebben geen songtekst
     if (nummer.media_type !== 'track') {
+      zetMeezingen(false);
       toonTekstbron('geen');
       return;
     }
 
     toonTekstbron('zoeken');
+    clearTimeout(meezingTimer);
+    meezingTimer = setTimeout(function () { zetMeezingen(false); }, WACHT_OP_SONGTEKST * 1000);
 
     vraag('metadata/get_track_lyrics', { track: nummer }, function (antwoord) {
       // Het zoeken kan even duren. Speelt er al iets anders, dan niets meer doen.
@@ -2396,11 +2457,13 @@
 
       // Zonder tijden kan de tekst niet meelopen, dus dan tonen we hem niet
       if (!songtekst.length) {
+        zetMeezingen(false);
         toonTekstbron(gewoneTekst ? 'zonder tijden' : 'geen');
         return;
       }
 
       toonTekstbron('ja');
+      zetMeezingen(MEEZINGEN);
       vind('pagina').classList.add('metTekst');
       toon('songtekstVak', true);
       werkSongtekstBij();
@@ -2408,6 +2471,7 @@
     }, function (fout) {
       if (getoondNummer !== kenmerk) return;
 
+      zetMeezingen(false);
       toonTekstbron('fout');
       vulTestAan('MISLUKT, songtekst: ' + fout);
     });
@@ -2447,12 +2511,79 @@
 
     while (nu + 1 < songtekst.length && songtekst[nu + 1].tijd <= tijd) nu++;
 
+    if (MEEZINGEN) {
+      werkMeezingenBij(nu, tijd);
+      return;
+    }
+
     // Alleen tekenen als er echt een andere regel is. Dat spaart de tablet.
     if (nu === getoondeRegel) return;
     getoondeRegel = nu;
 
     // Bij een stuk zonder zang is de regel leeg, en dan zie je alleen de foto
     toonRegel(nu >= 0 ? songtekst[nu].tekst : '', Math.max(nu, 0));
+  }
+
+  function werkMeezingenBij(nu, tijd) {
+    var regel = nu >= 0 ? songtekst[nu].tekst : '';
+    var wachten = regel ? '' : tekenVoorWachten(nu, tijd);
+
+    if (nu !== getoondeRegel) {
+      getoondeRegel = nu;
+      toonMeezingregels(nu, regel || wachten);
+      return;
+    }
+
+    // Tijdens het wachten verandert alleen het teken. De regels hoeven dan niet opnieuw.
+    var vak = document.querySelector('.meezingregel.nu');
+    if (wachten && vak && vak.textContent !== wachten) vak.textContent = wachten;
+  }
+
+  // Een stuk zonder zang. De laatste drie seconden tellen af, zodat je weet wanneer je begint.
+  function tekenVoorWachten(nu, tijd) {
+    var volgende = songtekst[nu + 1];
+    var seconden = volgende && volgende.tekst ? Math.ceil(volgende.tijd - tijd) : Infinity;
+
+    return ['●', '● ●', '● ● ●'][Math.max(seconden, 1) - 1] || '♪';
+  }
+
+  // Zoek vanaf een plek de eerstvolgende regels met tekst. Stap -1 zoekt terug.
+  function regelsMetTekst(vanaf, stap, aantal) {
+    var gevonden = [];
+
+    for (var i = vanaf; songtekst[i] && gevonden.length < aantal; i += stap) {
+      if (songtekst[i].tekst) gevonden.push(songtekst[i].tekst);
+    }
+    return gevonden;
+  }
+
+  function toonMeezingregels(nu, regelVanNu) {
+    var vak = vind('songtekstVak');
+
+    // Een nieuw element, want alleen dan speelt de beweging opnieuw af
+    var regels = document.createElement('div');
+    regels.id = 'meezingregels';
+    if (WOORDEN_BEWEGEN) regels.className = 'schuift';
+
+    function voegRegelToe(tekst, soort) {
+      var regel = document.createElement('div');
+      regel.className = 'meezingregel ' + soort;
+      regel.textContent = tekst;
+      regels.appendChild(regel);
+    }
+
+    // Een harde spatie houdt de plek vrij als er nog niets is gezongen
+    voegRegelToe(regelsMetTekst(nu - 1, -1, 1)[0] || '\u00a0', 'geweest');
+    voegRegelToe(regelVanNu, 'nu');
+    regelsMetTekst(nu + 1, 1, 2).forEach(function (tekst) { voegRegelToe(tekst, 'straks'); });
+
+    vak.textContent = '';
+    vak.appendChild(regels);
+
+    // Bij heel lange regels past de laatste er soms niet meer bij. Liever weg dan half in beeld.
+    while (regels.childNodes.length > 2 && regels.offsetHeight > vak.clientHeight) {
+      regels.removeChild(regels.lastChild);
+    }
   }
 
   // Een browser laadt een letter pas als hij nodig is. Dan is de regel al gemeten met een
