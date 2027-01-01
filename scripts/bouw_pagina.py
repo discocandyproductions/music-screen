@@ -19,9 +19,6 @@ VASTE_INSTELLINGEN = {
     "TOEGANGSSLEUTEL": "'geen-sleutel-nodig'",
     # De plugin kiest zelf welke speler het scherm krijgt
     "VASTE_SPELER": "''",
-    # Een scherm mag niets aanpassen in Music Assistant
-    "OUD_PAD_AUTOMATISCH_HERSTELLEN": "false",
-    "TESTVAK_TONEN": "false",
 }
 
 # Deze waarden kiest de gebruiker in Music Assistant

@@ -701,55 +701,6 @@ window.maakVerbinding = function () {
     color: #a7b0bd;
   }
 
-  /* ---------- Testvak: laat zien wat Music Assistant over de artiest weet ---------- */
-
-  /* Een klein regeltje dat laat zien waar het logo en de cd vandaan komen */
-  #bronregel {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 2;
-    padding: 0.8vh 2vw;
-    color: rgba(255, 255, 255, 0.45);
-    font-size: 1.55vh;
-    text-align: center;
-    cursor: pointer;
-  }
-
-  /* Alleen zichtbaar als Music Assistant een oude koppeling gebruikt */
-  #herstelKnop {
-    position: fixed;
-    left: 4vw;
-    right: 4vw;
-    bottom: 6vh;
-    z-index: 3;
-    padding: 2vh 3vw;
-    border: 0;
-    border-radius: 1.5vh;
-    background: #f0b429;
-    color: #14181f;
-    font: inherit;
-    font-size: 2.2vh;
-    cursor: pointer;
-  }
-
-  #testvak {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    max-height: 60%;
-    overflow: auto;
-    padding: 2vh 4vw 6vh;
-    background: rgba(0, 0, 0, 0.92);
-    font-size: 2vh;
-    line-height: 1.6;
-    text-align: left;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
 
   /* "!important" is nodig, omdat de regels hierboven anders winnen */
   .verborgen { display: none !important; }
@@ -809,10 +760,6 @@ window.maakVerbinding = function () {
 
 <div id="infoScherm" class="verborgen"></div>
 
-<div id="testvak" class="verborgen"></div>
-<div id="bronregel" class="verborgen"></div>
-<button id="herstelKnop" class="verborgen" type="button"></button>
-
 <div id="melding"></div>
 
 
@@ -865,24 +812,12 @@ window.maakVerbinding = function () {
   // Komt de tekst te laat: vul bijvoorbeeld 0.5 in. Te vroeg: -0.5.
   var SONGTEKST_VERSCHUIVING = 0;                 // ← AANPASSEN (mag op 0 blijven)
 
-  // Music Assistant kan bij een artiest nog een oud pad onthouden. Dan laadt je logo niet.
-  // true  = de pagina laat zo'n oud pad vanzelf los. Je bestanden blijven staan.
-  // false = je krijgt een gele knop en beslist het per artiest zelf.
-  var OUD_PAD_AUTOMATISCH_HERSTELLEN = false;
-
-  // true = toon onderaan een klein regeltje met de bron van het logo en de cd.
-  // Tik op dat regeltje voor alle details.
-  // Zet op false zodra alles werkt.
-  var TESTVAK_TONEN = false;
-
 
   // ==================== TEKSTEN OP HET SCHERM ====================
 
   // Het scherm volgt de taal van het apparaat: Nederlands blijft Nederlands,
   // en iedereen met een andere taal krijgt Engels.
   // Een taal erbij? Kopieer het blok "en", vertaal het en noem het naar de taalcode, zoals "de".
-  // Alleen de teksten van het testvak en de herstelknop staan hier niet tussen.
-  // Die ziet alleen wie zelf aan de pagina werkt.
   var ALLE_TEKSTEN = {
     nl: {
       schermnaam: 'Music Screen',
@@ -1011,8 +946,6 @@ window.maakVerbinding = function () {
     vind('melding').textContent = tekst;
     toon('melding', true);
     toon('pagina', false);
-    toon('bronregel', false);
-    toon('testvak', false);
     toon('achtergrond', false);
     wisFotos();
     clearTimeout(strookTimer);
@@ -1031,231 +964,6 @@ window.maakVerbinding = function () {
 
     return window.location.origin + '/imageproxy/' + afbeelding.proxy_id +
       '?size=' + maat + '&fmt=' + soort;
-  }
-
-
-  // ==================== TESTVAK ====================
-
-  // De uitslag van de hoes bewaren we apart. Het testvak wordt opnieuw
-  // geschreven zodra de artiest binnenkomt, en dan zou de uitslag verdwijnen.
-  var hoesUitslag = '';
-
-  function vulHoesUitslagAan(regel) {
-    hoesUitslag += '\n- ' + regel;
-    vulTestAan(regel);
-  }
-
-  function schrijfTest(tekst) {
-    if (!TESTVAK_TONEN) return;
-
-    vind('testvak').textContent = tekst + hoesUitslag;
-  }
-
-  // Onthoudt per onderdeel waar de afbeelding vandaan komt
-  var bronnen = { Hoes: '', Logo: '', Cd: '', Tekst: '' };
-
-  function toonBron(onderdeel, afbeelding) {
-    if (!TESTVAK_TONEN) return;
-
-    if (!afbeelding) {
-      bronnen[onderdeel] = 'geen';
-    } else if (isEigenBestand(afbeelding)) {
-      bronnen[onderdeel] = 'EIGEN BESTAND';
-    } else {
-      bronnen[onderdeel] = 'internet (' + afbeelding.provider + ')';
-    }
-
-    schrijfBronregel();
-  }
-
-  function toonTekstbron(tekst) {
-    if (!TESTVAK_TONEN || !SONGTEKST_TONEN) return;
-
-    bronnen.Tekst = tekst;
-    schrijfBronregel();
-  }
-
-  function schrijfBronregel() {
-    vind('bronregel').textContent = 'Hoes: ' + (bronnen.Hoes || 'zoeken') +
-      '   |   Logo: ' + (bronnen.Logo || 'zoeken') +
-      '   |   Cd: ' + (bronnen.Cd || 'zoeken') +
-      (SONGTEKST_TONEN ? '   |   Tekst: ' + (bronnen.Tekst || 'zoeken') : '') + '   |   Details';
-    toon('bronregel', true);
-  }
-
-  function vulTestAan(regel) {
-    if (TESTVAK_TONEN) vind('testvak').textContent += '\n- ' + regel;
-  }
-
-  // Eigen bestanden met hun hele pad, logo's van internet alleen met de bestandsnaam
-  function korteNaam(logo) {
-    var pad = String(logo.path || '');
-    return isEigenBestand(logo) ? pad : pad.split('/').pop();
-  }
-
-  // Zet op een rij welke mappen en afbeeldingen Music Assistant bij deze artiest kent.
-  // Daaraan zie je of het misgaat bij het vinden of pas bij het tonen.
-  function beschrijfArtiest(artiest, logos) {
-    var regels = ['TESTVAK', 'Artiest: ' + artiest.name, ''];
-    var koppelingen = artiest.provider_mappings || [];
-    var afbeeldingen = (artiest.metadata && artiest.metadata.images) || [];
-    var eigen = afbeeldingen.filter(isEigenBestand);
-
-    regels.push('Bronnen van deze artiest:');
-    koppelingen.forEach(function (koppeling) {
-      var isMap = String(koppeling.provider_domain || '').indexOf('filesystem') === 0;
-
-      // Zonder gevonden map kan Music Assistant ook geen eigen logo lezen
-      var map = isMap ? ', map: ' + (koppeling.url || 'GEEN MAP GEVONDEN') : '';
-      regels.push('- ' + (koppeling.provider_instance || koppeling.provider_domain) + map);
-    });
-
-    regels.push('', 'Eigen afbeeldingen: ' + eigen.length);
-    eigen.forEach(function (afbeelding) {
-      // Het volledige pad laat zien of Music Assistant nog in de juiste map kijkt
-      regels.push('- ' + afbeelding.type + ': ' + afbeelding.path + ' (' + afbeelding.provider + ')');
-    });
-
-    regels.push('Afbeeldingen van internet: ' + (afbeeldingen.length - eigen.length));
-    regels.push('', 'Logo\'s, in volgorde van voorkeur:');
-    logos.forEach(function (logo) {
-      regels.push('- ' + korteNaam(logo) + ' (' + logo.provider + ')' +
-        (logo.proxy_id ? '' : ': BRON NIET BESCHIKBAAR'));
-    });
-    if (!logos.length) regels.push('- GEEN');
-
-    regels.push('', 'Laden:');
-
-    return regels.join('\n');
-  }
-
-
-  // ==================== OUDE KOPPELING HERSTELLEN ====================
-  //
-  // Waarom: als de muziekmap in Music Assistant is veranderd, kan een artiest
-  // nog aan het oude pad vastzitten, bijvoorbeeld "Oude map/Artiest" naast
-  // "2 Unlimited". Music Assistant leest alleen de eerste koppeling, en vindt
-  // je logo dan niet. Het menu van Music Assistant kan dit zelf niet oplossen.
-  //
-  // Er verandert niets aan je bestanden, alleen aan de lijst van Music Assistant.
-
-  var gevondenArtiest = null;
-  var herstelPlan = null;
-
-  function verbergHerstel() {
-    herstelPlan = null;
-    toon('herstelKnop', false);
-  }
-
-  // Zoekt de koppeling waar het mislukte logo bij hoort. We noemen die alleen
-  // "oud" als dezelfde bron ook een koppeling heeft met hetzelfde pad,
-  // maar dan zonder de map ervoor.
-  function zoekOudeKoppeling(artiest, logo) {
-    var koppelingen = (artiest && artiest.provider_mappings) || [];
-
-    return koppelingen.filter(function (oud) {
-      var hoortBijLogo = oud.url && oud.provider_instance === logo.provider &&
-        String(logo.path).indexOf(oud.url + '/') === 0;
-
-      return hoortBijLogo && koppelingen.some(function (nieuw) {
-        return nieuw.url && nieuw.provider_instance === oud.provider_instance &&
-          oud.url.slice(-nieuw.url.length - 1) === '/' + nieuw.url;
-      });
-    })[0] || null;
-  }
-
-  // Bronnen waarvan we net een eigen bestand konden laden. Alleen dan weten we
-  // zeker dat het pad fout is, en niet dat je netwerkmap even onbereikbaar is.
-  var werkendeBronnen = {};
-
-  // Per artiest hooguit een keer vanzelf proberen, anders kan het blijven herhalen
-  var alGeprobeerd = {};
-
-  function meldWerkendBestand(afbeelding) {
-    if (!isEigenBestand(afbeelding)) return;
-
-    werkendeBronnen[afbeelding.provider] = true;
-    herstelVanzelf();
-  }
-
-  function herstelVanzelf() {
-    var plan = herstelPlan;
-    if (!OUD_PAD_AUTOMATISCH_HERSTELLEN || !plan || plan.bezig) return;
-    if (!werkendeBronnen[plan.koppeling.provider_instance]) return;
-    if (alGeprobeerd[plan.artiest.item_id]) return;
-
-    alGeprobeerd[plan.artiest.item_id] = true;
-    plan.bevestigd = true;
-    voerHerstelUit();
-  }
-
-  function biedHerstelAan(logo) {
-    if (herstelPlan || !isEigenBestand(logo)) return;
-    if (!OUD_PAD_AUTOMATISCH_HERSTELLEN && !TESTVAK_TONEN) return;
-
-    // Alleen een artiest uit de bibliotheek heeft koppelingen om te herstellen
-    if (!gevondenArtiest || gevondenArtiest.provider !== 'library') return;
-
-    var koppeling = zoekOudeKoppeling(gevondenArtiest, logo);
-    if (!koppeling) return;
-
-    herstelPlan = { artiest: gevondenArtiest, koppeling: koppeling, sleutel: getoondeArtiest };
-
-    if (OUD_PAD_AUTOMATISCH_HERSTELLEN) {
-      herstelVanzelf();
-      return;
-    }
-
-    vind('herstelKnop').textContent = 'Eigen logo van ' + gevondenArtiest.name + ' herstellen';
-    toon('herstelKnop', true);
-  }
-
-  function voerHerstelUit() {
-    var plan = herstelPlan;
-    if (!plan || plan.bezig || verbinding.readyState !== 1) return;
-
-    // Twee keer tikken, zodat een verkeerde aanraking niets verandert
-    if (!plan.bevestigd) {
-      plan.bevestigd = true;
-      vind('herstelKnop').textContent = 'Oude koppeling "' + plan.koppeling.url +
-        '" loslaten? Je bestanden blijven staan. Tik nog een keer om door te gaan.';
-      return;
-    }
-
-    plan.bezig = true;
-    vind('herstelKnop').textContent = 'Bezig met herstellen...';
-
-    function meldFout(fout) {
-      plan.bezig = false;
-      plan.bevestigd = false;
-      if (herstelPlan !== plan) return;
-
-      vind('herstelKnop').textContent = 'Herstellen mislukt: ' + fout;
-      vulTestAan('MISLUKT, oud pad herstellen: ' + fout);
-    }
-
-    vraag('music/remove_provider_mapping', {
-      media_type: 'artist',
-      db_id: String(plan.artiest.item_id),
-      mapping: plan.koppeling
-    }, function () {
-
-      // Nu leest Music Assistant de overgebleven map, met je eigen logo erin
-      vraag('metadata/update_metadata', {
-        item: 'library://artist/' + plan.artiest.item_id,
-        force_refresh: true
-      }, function () {
-        if (herstelPlan === plan) verbergHerstel();
-
-        delete bekendeLogos[plan.sleutel];
-
-        // Speelt deze artiest nog, dan meteen opnieuw kijken
-        if (huidigeArtiest && getoondeArtiest === plan.sleutel) {
-          clearTimeout(herhaalTimer);
-          vraagLogoOp(huidigeArtiest, 0);
-        }
-      }, meldFout);
-    }, meldFout);
   }
 
 
@@ -1294,7 +1002,7 @@ window.maakVerbinding = function () {
   // bijvoorbeeld omdat de bron is verwijderd of vervangen.
   //
   // isNogNodig: geeft false als er ondertussen iets anders speelt
-  function probeerAfbeeldingen(afbeeldingen, isNogNodig, alsGelukt, alsNietsLukt, alsMislukt) {
+  function probeerAfbeeldingen(afbeeldingen, isNogNodig, alsGelukt, alsNietsLukt) {
     var pogingen = [];
 
     afbeeldingen.forEach(function (afbeelding) {
@@ -1330,12 +1038,10 @@ window.maakVerbinding = function () {
       var proef = new Image();
 
       proef.onload = function () {
-        meldWerkendBestand(poging.afbeelding);
         if (isNogNodig()) alsGelukt(poging.afbeelding, poging.adres);
       };
 
       proef.onerror = function () {
-        if (alsMislukt) alsMislukt(poging.afbeelding);
         volgende();
       };
 
@@ -1346,40 +1052,21 @@ window.maakVerbinding = function () {
   }
 
   function probeerLogos(logos, sleutel, alsNietsLukt) {
-    var misluktEigenLogo = null;
-
-    // Herstel is alleen nodig als geen enkel eigen logo wilde laden
-    function controleerHerstel() {
-      if (misluktEigenLogo) biedHerstelAan(misluktEigenLogo);
-    }
-
     probeerAfbeeldingen(logos, function () {
       return getoondeArtiest === sleutel;
 
     }, function (logo, adres) {
-      vulTestAan('GELUKT: ' + korteNaam(logo) + ' (' + logo.provider + ')');
-
       // Alleen je eigen logo onthouden. Is het een logo van internet,
       // dan kijken we bij het volgende nummer weer of het jouwe er is.
       if (isEigenBestand(logo)) {
         bekendeLogos[sleutel] = adres;
-        verbergHerstel();
-      } else {
-        controleerHerstel();
       }
 
-      toonBron('Logo', logo);
       zetLogoInBeeld(adres);
 
     }, function () {
-      toonBron('Logo', null);
       toonArtiestnaam();
-      controleerHerstel();
       alsNietsLukt();
-
-    }, function (logo) {
-      vulTestAan('MISLUKT: ' + korteNaam(logo) + ' (' + logo.provider + ')');
-      misluktEigenLogo = misluktEigenLogo || (isEigenBestand(logo) ? logo : null);
     });
   }
 
@@ -1397,12 +1084,9 @@ window.maakVerbinding = function () {
   // Start het zoeken voor een nieuwe artiest
   function zoekLogo(artiest) {
     clearTimeout(herhaalTimer);
-    verbergHerstel();
     huidigeArtiest = artiest || null;
 
     if (!artiest || !artiest.item_id) {
-      schrijfTest('TESTVAK\nDit nummer heeft geen artiest in Music Assistant.');
-      toonBron('Logo', null);
       toonArtiestnaam();
       return;
     }
@@ -1444,19 +1128,11 @@ window.maakVerbinding = function () {
       // Alleen verder als deze artiest nog steeds speelt
       if (getoondeArtiest !== sleutel) return;
 
-      gevondenArtiest = volledigeArtiest;
-
       var logos = zoekAfbeeldingen(volledigeArtiest, 'logo');
 
-      schrijfTest(beschrijfArtiest(volledigeArtiest, logos));
       probeerLogos(logos, sleutel, probeerLater);
-    }, function (fout) {
-      if (getoondeArtiest !== sleutel) return;
-
-      schrijfTest('TESTVAK\nMusic Assistant gaf een fout bij het opvragen van ' +
-        artiest.name + ':\n' + fout);
-      toonBron('Logo', null);
-      probeerLater();
+    }, function () {
+      if (getoondeArtiest === sleutel) probeerLater();
     });
   }
 
@@ -1634,27 +1310,16 @@ window.maakVerbinding = function () {
   // dan de thumb van de artiest, en als laatste een getekende hoes.
   // Een hoes kan ook wel bekend zijn, maar niet laden. Daarom proberen we hem echt.
   function zoekHoes(hoes, album, artiest, kenmerk) {
-    hoesUitslag = '';
-
     function isNogNodig() {
       return getoondNummer === kenmerk;
     }
 
     function alsGelukt(gevonden, adres) {
-      vulHoesUitslagAan('GELUKT, hoes: ' + korteNaam(gevonden) + ' (' + gevonden.provider + ')');
-      toonBron('Hoes', gevonden);
       zetHoesInBeeld(gevonden, adres);
     }
 
-    function alsMislukt(mislukt) {
-      vulHoesUitslagAan('MISLUKT, hoes: ' + korteNaam(mislukt) + ' (' + mislukt.provider + ')');
-    }
-
     function geefOp() {
-      if (!isNogNodig()) return;
-
-      toonBron('Hoes', null);
-      zetVervangerInBeeld();
+      if (isNogNodig()) zetVervangerInBeeld();
     }
 
     // Vraagt het album of de artiest op en probeert daarvan de thumb.
@@ -1671,7 +1336,7 @@ window.maakVerbinding = function () {
         provider_instance_id_or_domain: item.provider
       }, function (volledigItem) {
         var thumbs = zoekAfbeeldingen(volledigItem, 'thumb');
-        probeerAfbeeldingen(thumbs, isNogNodig, alsGelukt, alsNietsLukt, alsMislukt);
+        probeerAfbeeldingen(thumbs, isNogNodig, alsGelukt, alsNietsLukt);
       }, alsNietsLukt);
     }
 
@@ -1683,7 +1348,7 @@ window.maakVerbinding = function () {
       probeerThumb('album', album, probeerArtiest);
     }
 
-    probeerAfbeeldingen(hoes ? [hoes] : [], isNogNodig, alsGelukt, probeerAlbum, alsMislukt);
+    probeerAfbeeldingen(hoes ? [hoes] : [], isNogNodig, alsGelukt, probeerAlbum);
   }
 
 
@@ -1978,7 +1643,6 @@ window.maakVerbinding = function () {
     verbergCd();
 
     if (!album || !album.item_id) {
-      toonBron('Cd', null);
       toonGetekendeCd(album);
       return;
     }
@@ -1996,21 +1660,14 @@ window.maakVerbinding = function () {
         return getoondAlbum === sleutel;
 
       }, function (cd, adres) {
-        vulTestAan('GELUKT, cd: ' + korteNaam(cd) + ' (' + cd.provider + ')');
-        toonBron('Cd', cd);
         zetCdInBeeld(adres);
 
       }, function () {
-        toonBron('Cd', null);
         if (getoondAlbum === sleutel) toonGetekendeCd(volledigAlbum);
-
-      }, function (cd) {
-        vulTestAan('MISLUKT, cd: ' + korteNaam(cd) + ' (' + cd.provider + ')');
       });
 
     }, function () {
       // Music Assistant kent het album niet (meer). Zonder dit bleef de cd dan weg.
-      toonBron('Cd', null);
       if (getoondAlbum === sleutel) toonGetekendeCd(album);
     });
   }
@@ -2459,11 +2116,9 @@ window.maakVerbinding = function () {
     // Radio en podcasts hebben geen songtekst
     if (nummer.media_type !== 'track') {
       zetMeezingen(false);
-      toonTekstbron('geen');
       return;
     }
 
-    toonTekstbron('zoeken');
     clearTimeout(meezingTimer);
     meezingTimer = setTimeout(function () { zetMeezingen(false); }, WACHT_OP_SONGTEKST * 1000);
 
@@ -2471,28 +2126,21 @@ window.maakVerbinding = function () {
       // Het zoeken kan even duren. Speelt er al iets anders, dan niets meer doen.
       if (getoondNummer !== kenmerk) return;
 
-      var gewoneTekst = antwoord && antwoord[0];
       songtekst = leesRegels(antwoord && antwoord[1]);
 
       // Zonder tijden kan de tekst niet meelopen, dus dan tonen we hem niet
       if (!songtekst.length) {
         zetMeezingen(false);
-        toonTekstbron(gewoneTekst ? 'zonder tijden' : 'geen');
         return;
       }
 
-      toonTekstbron('ja');
       zetMeezingen(MEEZINGEN);
       vind('pagina').classList.add('metTekst');
       toon('songtekstVak', true);
       werkSongtekstBij();
 
-    }, function (fout) {
-      if (getoondNummer !== kenmerk) return;
-
-      zetMeezingen(false);
-      toonTekstbron('fout');
-      vulTestAan('MISLUKT, songtekst: ' + fout);
+    }, function () {
+      if (getoondNummer === kenmerk) zetMeezingen(false);
     });
   }
 
@@ -3029,18 +2677,11 @@ window.maakVerbinding = function () {
   // De klok staat in een apart stuk en gebruikt dezelfde taal
   window.DATUMTAAL = TEKST.datumtaal;
 
-  // Tikken op het bronregeltje opent of sluit het testvak met alle details
-  vind('bronregel').addEventListener('click', function () {
-    vind('testvak').classList.toggle('verborgen');
-  });
-
   // Tik op de hoes of de titel voor alle info, en tik nog eens om te sluiten
   vind('hoesVak').addEventListener('click', openInfoScherm);
   vind('tekstVak').addEventListener('click', openInfoScherm);
   vind('artiestStrook').addEventListener('click', openInfoScherm);
   vind('infoScherm').addEventListener('click', sluitInfoScherm);
-
-  vind('herstelKnop').addEventListener('click', voerHerstelUit);
 
   if (TOEGANGSSLEUTEL === 'PLAK_HIER_JE_SLEUTEL') {
     toonMelding(TEKST.sleutelOntbreekt);
